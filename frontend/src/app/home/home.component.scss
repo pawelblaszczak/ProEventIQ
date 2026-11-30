@@ -71,7 +71,7 @@ mat-icon {
   align-items: center;
   height: 40px;
   padding: 11px 22px;
-  border-radius: 999px;
+  border-radius: var(--app-button-radius);
   font-size: 14px;
   font-weight: 600;
   text-transform: none;

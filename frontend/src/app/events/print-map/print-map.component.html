@@ -31,13 +31,13 @@
         </p>
       </div>
       <div class="header-actions">
-        <button mat-stroked-button color="warn" 
+        <button mat-stroked-button
                 *ngIf="mapComponent?.hasParticipantLabelChanges()"
                 (click)="mapComponent?.cancelPrintMapChanges()">
           <mat-icon>cancel</mat-icon>
           {{ 'VENUES.MAP.CANCEL' | translate }}
         </button>
-        <button mat-raised-button color="accent" 
+        <button mat-raised-button color="primary"
                 *ngIf="mapComponent?.hasParticipantLabelChanges()"
                 (click)="mapComponent?.savePrintMapChanges()">
           <mat-icon>save</mat-icon>

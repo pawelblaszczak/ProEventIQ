@@ -145,7 +145,7 @@
     "LIST": {
       "TITLE": "Manage Your Venues",
       "SUBTITLE": "Add, edit, and organize the venues for your events",
-      "ADD_BUTTON": "ADD VENUE",
+      "ADD_BUTTON": "Add venue",
       "FILTERS": "Filters",
       "FOUND": "Found: {{count}} venues",
       "SEARCH_LABEL": "Search Venues",
@@ -189,7 +189,7 @@
       "NO_PREVIEW": "No image selected",
       "ERROR_HEADER": "Error",
       "SAVE_CHANGES": "Save Changes",
-      "CREATE_BUTTON": "CREATE VENUE"
+      "CREATE_BUTTON": "Create venue"
     },
     "DETAIL": {
       "LOADING": "Loading venue details...",
@@ -527,7 +527,7 @@
     "LIST": {
       "TITLE": "Manage Your Shows",
       "SUBTITLE": "Create, edit, and schedule the shows you host",
-      "ADD_BUTTON": "ADD SHOW",
+      "ADD_BUTTON": "Add show",
       "SEARCH_LABEL": "Search Shows",
       "SEARCH_PLACEHOLDER": "Search by name, description, etc.",
       "FILTERS": "Filters",
@@ -560,7 +560,7 @@
       "ALL_AGES_WELCOME": "All ages welcome",
       "LABEL_DESCRIPTION": "Description",
       "NO_DESCRIPTION": "No description available",
-      "EDIT_BUTTON": "EDIT SHOW",
+      "EDIT_BUTTON": "Edit show",
       "THUMBNAIL": "thumbnail"
     },
     "EDIT": {
@@ -585,14 +585,14 @@
       "PREVIEW": "Preview",
       "NO_PREVIEW": "No image selected",
       "ERROR_HEADER": "Error",
-      "CREATE_BUTTON": "CREATE SHOW"
+      "CREATE_BUTTON": "Create show"
     }
   },
   "EVENTS": {
     "LIST": {
       "TITLE": "Upcoming Events",
       "SUBTITLE": "Browse all scheduled performances and shows",
-      "ADD_BUTTON": "ADD EVENT",
+      "ADD_BUTTON": "Add event",
       "SEARCH_LABEL": "Search Events",
       "SEARCH_PLACEHOLDER": "Search by show, venue, etc.",
       "FILTERS": "Filters",
@@ -635,8 +635,8 @@
         "PRICE": "Ticket Price",
         "CLICK_TO_HIDE": "(Click to hide)",
         "CLICK_TO_SHOW": "(Click to show)",
-        "BACK_TO_LIST": "BACK TO LIST",
-        "EDIT_EVENT": "EDIT EVENT",
+        "BACK_TO_LIST": "Back to list",
+        "EDIT_EVENT": "Edit event",
         "PARTICIPANTS": {
             "GENERATE_TICKET": "Generate PDF ticket",
             "GENERATE_MAP": "Generate PDF map",
@@ -662,8 +662,8 @@
             "NO_LIMIT": "No limit"
           },
             "TITLE": "Participants",
-            "ADD_BUTTON": "ADD PARTICIPANT",
-            "TICKETS_BUTTON": "TICKETS",
+            "ADD_BUTTON": "Add participant",
+            "TICKETS_BUTTON": "Tickets",
             "NAME_ADDRESS_COL": "Name/Address",
             "SEAT_COLOR_COL": "Seat Color",
             "TICKETS_COL": "Tickets",
@@ -770,9 +770,9 @@
         "LOADING_CREATE": "Creating event...",
         "LOADING_UPDATE": "Updating event...",
         "ERROR_HEADER": "Error Occurred",
-        "CREATE_BUTTON": "CREATE EVENT",
-        "SAVE_BUTTON": "SAVE CHANGES",
-        "CANCEL_BUTTON": "CANCEL"
+        "CREATE_BUTTON": "Create event",
+        "SAVE_BUTTON": "Save changes",
+        "CANCEL_BUTTON": "Cancel"
     }
   },
   "BUTTON": {
@@ -780,8 +780,9 @@
     "GO_HOME": "Go Home",
     "RETRY": "Retry",
     "VIEW_DETAILS": "View Details",
-    "BACK_TO_LIST": "BACK TO LIST",
-    "EDIT_VENUE": "EDIT VENUE",
+    "BACK_TO_LIST": "Back to list",
+    "EDIT_VENUE": "Edit venue",
+    "DELETE": "Delete",
     "CANCEL": "Cancel",
     "SAVE": "Save",
     "SAVING": "Saving...",

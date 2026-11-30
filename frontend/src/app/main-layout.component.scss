@@ -49,14 +49,16 @@
 .nav-btn {
   margin-left: 10px;
   padding: 9px 20px;
-  border-radius: 999px;
+  height: 40px;
+  border-radius: 8px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  text-transform: none;
   cursor: pointer;
 
-  &-outline { background: #fff; color: #1f2547; border: 1px solid rgba(31, 37, 71, 0.2); }
-  &-primary { background: #22bfcf; color: #fff; border: 1px solid #22bfcf; }
+  &-outline { background: #fff; color: #3f5fd0; border: 1px solid #3f5fd0; }
+  &-primary { background: #3f5fd0; color: #fff; border: 1px solid #3f5fd0; }
 }
 
 .user-info {

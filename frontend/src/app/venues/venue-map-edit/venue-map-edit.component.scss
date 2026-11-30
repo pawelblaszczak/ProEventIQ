@@ -1,6 +1,6 @@
 // Global variables
-$primary-color: #1976d2;
-$accent-color: #ff4081;
+$primary-color: #3f5fd0;
+$accent-color: #00bcd4;
 $warn-color: #f44336;
 $success-color: #4caf50;
 $background-light: #f5f8fa;
@@ -194,17 +194,6 @@ $border-radius: 12px;
           white-space: nowrap;
         }
 
-        .import-primary-button {
-          transition: $transition-standard;
-          background-color: $primary-color;
-          color: #fff;
-          border-color: $primary-color;
-
-          &:hover {
-            background-color: darken($primary-color, 10%);
-            border-color: darken($primary-color, 10%);
-          }
-        }
       }
     }
   }

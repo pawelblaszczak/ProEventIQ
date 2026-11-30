@@ -121,6 +121,16 @@ html, body {
   scroll-behavior: smooth;
 }
 
+:root {
+  --app-primary: #3f5fd0;
+  --app-primary-dark: #303f9f;
+  --app-accent: #00bcd4;
+  --app-warn: #f44336;
+  --app-success: #4caf50;
+  --app-button-radius: 8px;
+  --app-button-height: 48px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -149,13 +159,18 @@ a {
   background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
 }
 
-/* Remove default Material button ripple for a cleaner look */
-.mat-mdc-button .mat-mdc-button-ripple,
-.mat-mdc-raised-button .mat-mdc-button-ripple {
-  display: none;
+/* Enhanced button styles */
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  box-sizing: border-box;
+  text-transform: none !important;
 }
 
-/* Enhanced button styles */
 .mat-mdc-raised-button {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
   

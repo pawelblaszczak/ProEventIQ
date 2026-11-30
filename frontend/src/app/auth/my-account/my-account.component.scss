@@ -1,6 +1,6 @@
 // Global variables
-$primary-color: #1976d2;
-$accent-color: #ff4081;
+$primary-color: #3f5fd0;
+$accent-color: #00bcd4;
 $warn-color: #f44336;
 $background-light: #f5f8fa;
 $card-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
@@ -157,7 +157,7 @@ mat-card {
     border: 1px solid rgba(0, 0, 0, 0.08);
     
     .account-hero {
-      background: linear-gradient(135deg, #2196f3, #0d47a1);
+      background: linear-gradient(90deg, var(--app-primary-dark) 0%, var(--app-primary) 55%, #2196f3 100%);
       color: white;
       padding: 2rem;
       position: relative;
@@ -346,7 +346,7 @@ mat-card {
       
       button {
         min-width: 150px;
-        height: 44px;
+        height: 40px;
         font-weight: 600;
         transition: $transition-standard;
         margin-left: 0.5rem;

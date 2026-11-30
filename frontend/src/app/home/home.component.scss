@@ -69,10 +69,12 @@ mat-icon {
 .btn {
   display: inline-flex;
   align-items: center;
+  height: 40px;
   padding: 11px 22px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
+  text-transform: none;
   text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s;
 

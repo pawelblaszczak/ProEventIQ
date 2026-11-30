@@ -1,6 +1,6 @@
 // Global variables
-$primary-color: #1976d2;
-$accent-color: #ff4081;
+$primary-color: #3f5fd0;
+$accent-color: #00bcd4;
 $warn-color: #f44336;
 $background-light: #f5f8fa;
 $card-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
@@ -171,7 +171,7 @@ mat-card {
     display: flex;
     position: relative;
     padding: 2rem;
-    background: linear-gradient(135deg, #2196f3, #0d47a1);
+    background: linear-gradient(90deg, var(--app-primary-dark) 0%, var(--app-primary) 55%, #2196f3 100%);
     color: white;
     min-height: 200px;
     
@@ -365,7 +365,7 @@ mat-card {
     
     button {
       min-width: 120px;
-      height: 48px;
+      height: 40px;
       font-weight: 600;
       letter-spacing: 0.5px;
       border-radius: 8px;
@@ -386,6 +386,8 @@ mat-card {
       }
       
       &.back-button {
+        margin-right: auto;
+
         &:hover:not(:disabled) {
           background-color: rgba(0, 0, 0, 0.04);
           transform: translateY(-1px);
@@ -399,6 +401,17 @@ mat-card {
           background-color: darken($primary-color, 10%);
           transform: translateY(-1px);
           box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+        }
+      }
+
+      &.delete-button {
+        border-color: $warn-color;
+        color: $warn-color;
+
+        &:hover:not(:disabled) {
+          background-color: rgba($warn-color, 0.1);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba($warn-color, 0.3);
         }
       }
     }

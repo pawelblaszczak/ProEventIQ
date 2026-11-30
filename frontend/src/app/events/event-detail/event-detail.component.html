@@ -76,9 +76,6 @@
           <mat-icon>info</mat-icon>
           {{ 'EVENTS.DETAIL.TITLE' | translate }}
         </h3>
-        <button mat-icon-button color="warn" (click)="onDelete()" class="delete-icon-btn" [disabled]="loading()" [attr.aria-label]="'EVENTS.DETAIL.DELETE_LABEL' | translate">
-          <mat-icon>delete</mat-icon>
-        </button>
       </div>
       
       <div class="event-info-grid">
@@ -128,6 +125,10 @@
       <button mat-raised-button color="primary" [routerLink]="['/events', event()?.eventId, 'edit']" [attr.aria-label]="'EVENTS.DETAIL.EDIT_EVENT' | translate" class="edit-button">
         <mat-icon>edit</mat-icon>
         {{ 'EVENTS.DETAIL.EDIT_EVENT' | translate }}
+      </button>
+      <button mat-stroked-button color="warn" (click)="onDelete()" class="delete-button" [disabled]="loading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
+        <mat-icon>delete</mat-icon>
+        {{ 'BUTTON.DELETE' | translate }}
       </button>
     </mat-card-actions>
   </mat-card>

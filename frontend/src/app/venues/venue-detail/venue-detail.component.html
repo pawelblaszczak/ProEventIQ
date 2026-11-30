@@ -67,9 +67,6 @@
           <mat-icon>info</mat-icon>
           {{ 'VENUES.DETAIL.SECTION_INFO' | translate }}
         </h3>
-        <button mat-icon-button color="warn" (click)="onDelete()" class="delete-icon-btn" [disabled]="loading()" aria-label="Delete venue">
-          <mat-icon>delete</mat-icon>
-        </button>
       </div>
       <div class="venue-info-grid">
         <div class="info-item">
@@ -91,6 +88,10 @@
       <button mat-raised-button color="primary" [routerLink]="['/venues', venue()?.venueId, 'edit']" aria-label="Edit venue" class="edit-button">
         <mat-icon>edit</mat-icon>
         {{ 'BUTTON.EDIT_VENUE' | translate }}
+      </button>
+      <button mat-stroked-button color="warn" (click)="onDelete()" class="delete-button" [disabled]="loading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
+        <mat-icon>delete</mat-icon>
+        {{ 'BUTTON.DELETE' | translate }}
       </button>
     </mat-card-actions>
   </mat-card>

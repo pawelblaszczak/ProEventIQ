@@ -1,6 +1,6 @@
 // Global variables
-$primary-color: #1976d2;
-$accent-color: #ff4081;
+$primary-color: #3f5fd0;
+$accent-color: #00bcd4;
 $warn-color: #f44336;
 $background-light: #f5f8fa;
 $card-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
@@ -171,7 +171,7 @@ mat-card {
     display: flex;
     position: relative;
     padding: 2rem;
-    background: linear-gradient(135deg, #2196f3, #0d47a1);
+    background: linear-gradient(90deg, var(--app-primary-dark) 0%, var(--app-primary) 55%, #2196f3 100%);
     color: white;
     min-height: 200px;
     
@@ -350,7 +350,7 @@ mat-card {
     
     button {
       min-width: 120px;
-      height: 48px;
+      height: 40px;
       font-weight: 600;
       letter-spacing: 0.5px;
       border-radius: 8px;
@@ -373,7 +373,6 @@ mat-card {
       &.delete-button {
         border-color: $warn-color;
         color: $warn-color;
-        margin-right: auto; // Push to the left
         
         &:hover:not(:disabled) {
           background-color: rgba($warn-color, 0.1);
@@ -383,6 +382,8 @@ mat-card {
       }
       
       &.back-button {
+        margin-right: auto;
+
         &:hover:not(:disabled) {
           background-color: rgba(0, 0, 0, 0.04);
           transform: translateY(-1px);
@@ -746,9 +747,9 @@ mat-card-content p {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    background-color: #22bfcf;
+    background-color: $primary-color;
     color: white;
-    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+    box-shadow: 0 2px 8px rgba(63, 95, 208, 0.08);
     transition: $transition-standard;
     
     mat-icon {
@@ -757,8 +758,8 @@ mat-card-content p {
       width: 1.2rem;
     }
     &:hover:not(:disabled) {
-      background-color: #1aa9b8;
-      box-shadow: 0 4px 12px rgba(34, 191, 207, 0.3);
+      background-color: darken($primary-color, 10%);
+      box-shadow: 0 4px 12px rgba(63, 95, 208, 0.3);
     }
   }
 }
@@ -766,3 +767,13 @@ mat-card-content p {
 // Remove old .card-header-banner padding for map card if present
 // Remove default mat-card-content padding for the venue map preview (align with event detail styling)
 .venue-map-card .map-preview-content { padding: 0; }
+
+@media (max-width: 768px) {
+  .venue-actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

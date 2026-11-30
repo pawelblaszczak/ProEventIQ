@@ -64,9 +64,6 @@
           <mat-icon>info</mat-icon>
           {{ 'SHOWS.DETAIL.SECTION_INFO' | translate }}
         </h3>
-        <button mat-icon-button color="warn" (click)="onDelete()" class="delete-icon-btn" [disabled]="isLoading()" aria-label="Delete show">
-          <mat-icon>delete</mat-icon>
-        </button>
       </div>
       <div class="show-info-grid">
         <div class="info-item">
@@ -92,6 +89,10 @@
       <button mat-raised-button color="primary" (click)="editShow()" [attr.aria-label]="'SHOWS.DETAIL.EDIT_BUTTON' | translate" class="edit-button">
         <mat-icon>edit</mat-icon>
         {{ 'SHOWS.DETAIL.EDIT_BUTTON' | translate }}
+      </button>
+      <button mat-stroked-button color="warn" (click)="onDelete()" class="delete-button" [disabled]="isLoading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
+        <mat-icon>delete</mat-icon>
+        {{ 'BUTTON.DELETE' | translate }}
       </button>
     </mat-card-actions>
   </mat-card>

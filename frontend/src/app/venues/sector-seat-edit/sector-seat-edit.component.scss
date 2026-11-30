@@ -1,6 +1,6 @@
 // Primary variables
-$primary-color: #1976d2;
-$accent-color: #ffc107;
+$primary-color: #3f5fd0;
+$accent-color: #00bcd4;
 $warn-color: #f44336;
 $success-color: #4caf50;
 
@@ -447,17 +447,6 @@ $success-color: #4caf50;
           white-space: nowrap;
         }
 
-        .import-primary-button {
-          background-color: $primary-color;
-          color: #fff;
-          border-color: $primary-color;
-          transition: all 0.3s ease;
-
-          &:hover {
-            background-color: darken($primary-color, 10%);
-            border-color: darken($primary-color, 10%);
-          }
-        }
       }
     }
   }

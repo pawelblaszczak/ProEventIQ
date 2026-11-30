@@ -145,7 +145,7 @@
     "LIST": {
       "TITLE": "Zarządzaj obiektami",
       "SUBTITLE": "Dodawaj, edytuj i organizuj obiekty dla swoich wydarzeń",
-      "ADD_BUTTON": "DODAJ OBIEKT",
+      "ADD_BUTTON": "Dodaj obiekt",
       "FILTERS": "Filtry",
       "FOUND": "Znaleziono: {{count}} obiektów",
       "SEARCH_LABEL": "Szukaj obiektów",
@@ -189,7 +189,7 @@
       "NO_PREVIEW": "Nie wybrano obrazu",
       "ERROR_HEADER": "Błąd",
       "SAVE_CHANGES": "Zapisz zmiany",
-      "CREATE_BUTTON": "UTWÓRZ OBIEKT"
+      "CREATE_BUTTON": "Utwórz obiekt"
     },
     "DETAIL": {
       "LOADING": "Wczytywanie szczegółów...",
@@ -525,7 +525,7 @@
     "LIST": {
       "TITLE": "Zarządzaj swoimi spektaklami",
       "SUBTITLE": "Twórz, edytuj i planuj spektakle",
-      "ADD_BUTTON": "DODAJ SPEKTAKL",
+      "ADD_BUTTON": "Dodaj spektakl",
       "SEARCH_LABEL": "Szukaj spektakli",
       "SEARCH_PLACEHOLDER": "Szukaj po nazwie, opisie itp.",
       "FILTERS": "Filtry",
@@ -558,7 +558,7 @@
       "ALL_AGES_WELCOME": "Bez ograniczeń wiekowych",
       "LABEL_DESCRIPTION": "Opis",
       "NO_DESCRIPTION": "Brak opisu",
-      "EDIT_BUTTON": "EDYTUJ SPEKTAKL",
+      "EDIT_BUTTON": "Edytuj spektakl",
       "THUMBNAIL": "miniatura"
     },
     "EDIT": {
@@ -583,14 +583,14 @@
       "PREVIEW": "Podgląd",
       "NO_PREVIEW": "Nie wybrano obrazu",
       "ERROR_HEADER": "Błąd",
-      "CREATE_BUTTON": "UTWÓRZ SPEKTAKL"
+      "CREATE_BUTTON": "Utwórz spektakl"
     }
   },
   "EVENTS": {
     "LIST": {
       "TITLE": "Nadchodzące wydarzenia",
       "SUBTITLE": "Przeglądaj wszystkie zaplanowane występy i spektakle",
-      "ADD_BUTTON": "DODAJ WYDARZENIE",
+      "ADD_BUTTON": "Dodaj wydarzenie",
       "SEARCH_LABEL": "Szukaj wydarzeń",
       "SEARCH_PLACEHOLDER": "Szukaj wg spektaklu, obiektu itp.",
       "FILTERS": "Filtry",
@@ -633,8 +633,8 @@
         "PRICE": "Cena biletu",
         "CLICK_TO_HIDE": "(Kliknij aby ukryć)",
         "CLICK_TO_SHOW": "(Kliknij aby pokazać)",
-        "BACK_TO_LIST": "WRÓĆ DO LISTY",
-        "EDIT_EVENT": "EDYTUJ WYDARZENIE",
+        "BACK_TO_LIST": "Wróć do listy",
+        "EDIT_EVENT": "Edytuj wydarzenie",
         "PARTICIPANTS": {
             "GENERATE_TICKET": "Generuj bilet PDF",
             "GENERATE_MAP": "Generuj mapę PDF",
@@ -660,8 +660,8 @@
             "NO_LIMIT": "Bez limitu"
           },
             "TITLE": "Uczestnicy",
-            "ADD_BUTTON": "DODAJ UCZESTNIKA",
-            "TICKETS_BUTTON": "BILETY",
+            "ADD_BUTTON": "Dodaj uczestnika",
+            "TICKETS_BUTTON": "Bilety",
             "NAME_ADDRESS_COL": "Nazwa/Adres",
             "SEAT_COLOR_COL": "Kolor miejsca",
             "TICKETS_COL": "Bilety",
@@ -719,9 +719,9 @@
             "ERROR_CREATE": "Nie udało się utworzyć wydarzenia.",
             "ERROR_UPDATE": "Nie udało się zaktualizować wydarzenia.",
             "ERROR_LOAD": "Nie udało się wczytać wydarzenia.",
-            "CREATE_BUTTON": "UTWÓRZ WYDARZENIE",
-            "SAVE_BUTTON": "ZAPISZ ZMIANY",
-            "CANCEL_BUTTON": "ANULUJ"
+            "CREATE_BUTTON": "Utwórz wydarzenie",
+            "SAVE_BUTTON": "Zapisz zmiany",
+            "CANCEL_BUTTON": "Anuluj"
         },
         "VENUE_MAP": {
             "TITLE": "Rezerwacja miejsc",
@@ -799,9 +799,9 @@
         "LOADING_CREATE": "Tworzenie wydarzenia...",
         "LOADING_UPDATE": "Aktualizacja wydarzenia...",
         "ERROR_HEADER": "Wystąpił błąd",
-        "CREATE_BUTTON": "UTWÓRZ WYDARZENIE",
-        "SAVE_BUTTON": "ZAPISZ ZMIANY",
-        "CANCEL_BUTTON": "ANULUJ"
+        "CREATE_BUTTON": "Utwórz wydarzenie",
+        "SAVE_BUTTON": "Zapisz zmiany",
+        "CANCEL_BUTTON": "Anuluj"
     }
   },
   "BUTTON": {
@@ -809,8 +809,9 @@
     "GO_HOME": "Strona główna",
     "RETRY": "Ponów",
     "VIEW_DETAILS": "Zobacz szczegóły",
-    "BACK_TO_LIST": "WRÓĆ DO LISTY",
-    "EDIT_VENUE": "EDYTUJ OBIEKT",
+    "BACK_TO_LIST": "Wróć do listy",
+    "EDIT_VENUE": "Edytuj obiekt",
+    "DELETE": "Usuń",
     "CANCEL": "Anuluj",
     "SAVE": "Zapisz",
     "SAVING": "Zapisywanie...",

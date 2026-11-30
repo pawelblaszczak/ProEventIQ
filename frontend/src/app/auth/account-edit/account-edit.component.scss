@@ -1,6 +1,6 @@
 // Global variables
-$primary-color: #1976d2;
-$accent-color: #ff4081;
+$primary-color: #3f5fd0;
+$accent-color: #00bcd4;
 $warn-color: #f44336;
 $success-color: #4caf50;
 $background-light: #f5f8fa;
@@ -124,7 +124,7 @@ mat-card {
 .account-edit-card {
   .card-header-banner {
     padding: 1.5rem 2rem;
-    background: linear-gradient(135deg, #1976d2, #0d47a1);
+    background: linear-gradient(90deg, var(--app-primary-dark) 0%, var(--app-primary) 55%, #2196f3 100%);
     color: white;
     display: flex;
     justify-content: space-between;
@@ -443,7 +443,7 @@ mat-form-field {
   
   button {
     min-width: 120px;
-    height: 48px;
+    height: 40px;
     font-weight: 600;
     letter-spacing: 0.5px;
     border-radius: 8px;

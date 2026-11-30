@@ -188,6 +188,17 @@ a {
   }
 }
 
+.confirmation-dialog-panel .mat-mdc-dialog-surface {
+  padding: 0 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.dialog-header .dialog-title,
+.dialog-header .dialog-icon mat-icon {
+  color: #fff !important;
+}
+
 /* Grid system breakpoints for responsive design */
 $breakpoint-xs: 0;
 $breakpoint-sm: 576px;

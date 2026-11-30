@@ -19,7 +19,8 @@ export class ConfirmationDialogService {
       width: '500px',
       maxWidth: '90vw',
       data: data,
-      disableClose: true
+      disableClose: true,
+      panelClass: 'confirmation-dialog-panel'
     });
 
     return dialogRef.afterClosed();

@@ -48,12 +48,17 @@
 
 .nav-btn {
   margin-left: 10px;
-  padding: 9px 20px;
-  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 20px;
+  height: 38px;
   border-radius: 8px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1;
   text-transform: none;
   cursor: pointer;
 

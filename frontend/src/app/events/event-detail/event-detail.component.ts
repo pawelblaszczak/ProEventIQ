@@ -260,7 +260,11 @@ export class EventDetailComponent implements OnInit {
 
   private loadParticipants(eventId: number) {
     this.eventApi.eventsEventIdParticipantsGet(eventId).subscribe({
-      next: (participants) => this.participants.set(participants),
+      next: (participants) => this.participants.set(
+        [...participants].sort((a, b) =>
+          (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base', numeric: true })
+        )
+      ),
       error: (err) => {
         console.error('Error loading participants:', err);
         this.participants.set([]);

@@ -6,6 +6,7 @@ import { EventsListComponent } from './events/events-list/events-list.component'
 import { HomeComponent } from './home/home.component';
 import { landingPageGuard } from './home/home-redirect.guard';
 import { canDeactivateVenueMapEdit } from './venues/venue-map-edit/can-deactivate-venue-map-edit.guard';
+import { adminGuard } from './auth/keycloak/admin.guard';
 
 export const routes: Routes = [
   {
@@ -16,7 +17,7 @@ export const routes: Routes = [
   { path: 'unauthorized', loadComponent: () => import('./auth/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent) },
       { path: 'my-account', loadComponent: () => import('./auth/my-account/my-account.component').then(m => m.MyAccountComponent) },
       { path: 'account/edit', loadComponent: () => import('./auth/account-edit/account-edit.component').then(m => m.AccountEditComponent) },
-      { path: 'users', loadComponent: () => import('./auth/users-list/users-list.component').then(m => m.UsersListComponent) },
+      { path: 'users', canActivate: [adminGuard], loadComponent: () => import('./auth/users-list/users-list.component').then(m => m.UsersListComponent) },
       { path: 'home', component: HomeComponent, canActivate: [landingPageGuard] },
       { path: 'venues', component: VenuesListComponent },
       { path: 'venues/add', loadComponent: () => import('./venues/venue-edit/venue-edit.component').then(m => m.VenueEditComponent) },

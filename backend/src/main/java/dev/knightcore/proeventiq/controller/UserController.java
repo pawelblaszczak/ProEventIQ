@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,6 +32,7 @@ public class UserController implements UsersApi {
      * @return List of users
      */
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserDetailsDto>> listUsers() {
         log.debug("REST request to get all users");
         try {
@@ -49,6 +51,7 @@ public class UserController implements UsersApi {
      * @return User details or 404 if not found
      */
     @Override
+    @PreAuthorize("hasRole('ADMIN') or #userId == authentication.name")
     public ResponseEntity<UserDetailsDto> getUserById(String userId) {
         log.debug("REST request to get user by ID: {}", userId);
         try {
@@ -73,6 +76,7 @@ public class UserController implements UsersApi {
      * @return Updated user details or 404 if not found
      */
     @Override
+    @PreAuthorize("hasRole('ADMIN') or #userId == authentication.name")
     public ResponseEntity<UserDetailsDto> updateUser(String userId, @Valid UserDetailsDto userDetailsDto) {
         log.debug("REST request to update user with ID: {}", userId);
         try {

@@ -101,6 +101,7 @@ public class ReportService {
     private final SeatRepository seatRepository;
     private final UserRepository userRepository;
     private final KeycloakUserService keycloakUserService;
+    private final OwnershipService ownershipService;
     
     public ReportService(EventRepository eventRepository,
                         ParticipantRepository participantRepository,
@@ -109,7 +110,8 @@ public class ReportService {
                         ReservationRepository reservationRepository,
                         SeatRepository seatRepository,
                         UserRepository userRepository,
-                        KeycloakUserService keycloakUserService) {
+                        KeycloakUserService keycloakUserService,
+                        OwnershipService ownershipService) {
         this.eventRepository = eventRepository;
         this.participantRepository = participantRepository;
         this.showRepository = showRepository;
@@ -118,6 +120,7 @@ public class ReportService {
         this.seatRepository = seatRepository;
         this.userRepository = userRepository;
         this.keycloakUserService = keycloakUserService;
+        this.ownershipService = ownershipService;
     }
 
     private static class PageState {
@@ -206,7 +209,7 @@ public class ReportService {
         
         try {
             // Fetch all required data
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             Optional<ParticipantEntity> participantOpt = participantRepository.findByParticipantIdAndEventId(participantId, eventId);
             
             if (eventOpt.isEmpty() || participantOpt.isEmpty()) {
@@ -1490,7 +1493,7 @@ public class ReportService {
         
         try {
             // Check if event exists
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             if (eventOpt.isEmpty()) {
                 log.warn("Event not found with ID: {}", eventId);
                 return Optional.empty();
@@ -1550,7 +1553,7 @@ public class ReportService {
     public String generateParticipantTicketFilename(Long eventId, Long participantId) {
         try {
             // Fetch all required data for filename generation
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             Optional<ParticipantEntity> participantOpt = participantRepository.findByParticipantIdAndEventId(participantId, eventId);
             
             if (eventOpt.isEmpty() || participantOpt.isEmpty()) {
@@ -1592,7 +1595,7 @@ public class ReportService {
     public String generateParticipantTicketsZipFilename(Long eventId) {
         try {
             // Fetch event and show
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             if (eventOpt.isEmpty()) {
                 log.warn("Event not found for ZIP filename generation - eventId: {}", eventId);
                 return String.format("event_%d.zip", eventId);
@@ -1668,7 +1671,7 @@ public class ReportService {
     @Transactional(readOnly = true)
     public Optional<byte[]> generateMapFromImage(Long eventId, String base64Image) {
         try {
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             if (eventOpt.isEmpty()) return Optional.empty();
             
             EventEntity event = eventOpt.get();
@@ -1750,7 +1753,7 @@ public class ReportService {
         log.info("Generating PDF map for event {}", eventId);
         
         try {
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             if (eventOpt.isEmpty()) {
                 log.warn("Event not found - eventId: {}", eventId);
                 return Optional.empty();
@@ -1794,7 +1797,7 @@ public class ReportService {
         
         try {
             // Fetch all required data
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             Optional<ParticipantEntity> participantOpt = participantRepository.findByParticipantIdAndEventId(participantId, eventId);
             
             if (eventOpt.isEmpty() || participantOpt.isEmpty()) {
@@ -2444,7 +2447,7 @@ public class ReportService {
     public String generateParticipantMapFilename(Long eventId, Long participantId) {
         try {
             // Fetch all required data for filename generation
-            Optional<EventEntity> eventOpt = eventRepository.findById(eventId);
+            Optional<EventEntity> eventOpt = ownershipService.findOwnedEvent(eventId);
             Optional<ParticipantEntity> participantOpt = participantRepository.findByParticipantIdAndEventId(participantId, eventId);
             
             if (eventOpt.isEmpty() || participantOpt.isEmpty()) {

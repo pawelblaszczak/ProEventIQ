@@ -40,6 +40,7 @@ public class EventService {
     private final VenueService venueService;
     private final ParticipantRepository participantRepository;
     private final KeycloakUserService keycloakUserService;
+    private final OwnershipService ownershipService;
 
     public EventService(EventRepository eventRepository, 
                        ShowRepository showRepository,
@@ -47,7 +48,8 @@ public class EventService {
                        ShowService showService,
                        VenueService venueService,
                        ParticipantRepository participantRepository,
-                       KeycloakUserService keycloakUserService) {
+                       KeycloakUserService keycloakUserService,
+                       OwnershipService ownershipService) {
         this.eventRepository = eventRepository;
         this.showRepository = showRepository;
         this.venueRepository = venueRepository;
@@ -55,6 +57,7 @@ public class EventService {
         this.venueService = venueService;
         this.participantRepository = participantRepository;
         this.keycloakUserService = keycloakUserService;
+        this.ownershipService = ownershipService;
     }
 
     @Transactional(readOnly = true)
@@ -89,11 +92,11 @@ public class EventService {
         // Validate that show and venue exist
         Long showId = input.getShowId();
         Long venueId = input.getVenueId();
-        if (!showRepository.existsById(showId)) {
+        if (!ownershipService.ownsShow(showId)) {
             log.warn("Show with ID {} not found", showId);
             return Optional.empty();
         }
-        if (!venueRepository.existsById(venueId)) {
+        if (!ownershipService.ownsVenue(venueId)) {
             log.warn("Venue with ID {} not found", venueId);
             return Optional.empty();
         }
@@ -116,11 +119,11 @@ public class EventService {
                 // Validate that show and venue exist
                 Long showId = input.getShowId();
                 Long venueId = input.getVenueId();
-                if (!showRepository.existsById(showId)) {
+                if (!ownershipService.ownsShow(showId)) {
                     log.warn("Show with ID {} not found", showId);
                     return null;
                 }
-                if (!venueRepository.existsById(venueId)) {
+                if (!ownershipService.ownsVenue(venueId)) {
                     log.warn("Venue with ID {} not found", venueId);
                     return null;
                 }
@@ -163,6 +166,9 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<Participant> listParticipantsByEvent(Long eventId) {
         log.info("Fetching participants for event {}", eventId);
+        if (!ownershipService.ownsEvent(eventId)) {
+            return List.of();
+        }
         List<ParticipantEntity> entities = participantRepository.findByEventId(eventId);
         return entities.stream().map(this::toParticipantDto).toList();
     }
@@ -170,6 +176,9 @@ public class EventService {
     @Transactional
     public Optional<Participant> addParticipant(Long eventId, ParticipantInput input) {
         log.info("Adding participant to event {}: {}", eventId, input.getName());
+        if (!ownershipService.ownsEvent(eventId)) {
+            return Optional.empty();
+        }
         int children = input.getChildrenTicketCount() != null ? input.getChildrenTicketCount() : 0;
         int guardian = input.getGuardianTicketCount() != null ? input.getGuardianTicketCount() : 0;
 
@@ -197,6 +206,9 @@ public class EventService {
     @Transactional(readOnly = true)
     public Optional<Participant> getParticipant(Long eventId, Long participantId) {
         log.info("Fetching participant {} for event {}", participantId, eventId);
+        if (!ownershipService.ownsEvent(eventId)) {
+            return Optional.empty();
+        }
         return participantRepository.findByParticipantIdAndEventId(participantId, eventId)
                 .map(this::toParticipantDto);
     }
@@ -204,6 +216,9 @@ public class EventService {
     @Transactional
     public Optional<Participant> updateParticipant(Long eventId, Long participantId, ParticipantInput input) {
         log.info("Updating participant {} for event {}", participantId, eventId);
+        if (!ownershipService.ownsEvent(eventId)) {
+            return Optional.empty();
+        }
         return participantRepository.findByParticipantIdAndEventId(participantId, eventId).map(entity -> {
             if (input.getName() != null) entity.setName(input.getName());
             if (input.getLabelX() != null) entity.setLabelX(input.getLabelX());
@@ -228,6 +243,9 @@ public class EventService {
     @Transactional
     public boolean deleteParticipant(Long eventId, Long participantId) {
         log.info("Deleting participant {} from event {}", participantId, eventId);
+        if (!ownershipService.ownsEvent(eventId)) {
+            return false;
+        }
         if (participantRepository.existsByParticipantIdAndEventId(participantId, eventId)) {
             participantRepository.deleteByParticipantIdAndEventId(participantId, eventId);
             return true;

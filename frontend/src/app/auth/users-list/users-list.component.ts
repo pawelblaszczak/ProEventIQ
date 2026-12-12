@@ -53,7 +53,11 @@ export class UsersListComponent implements OnInit {
 
     this.userService.listAllUsers().subscribe({
       next: (users: UserDetailsDto[]) => {
-        this.users.set(users);
+        this.users.set(
+          [...users].sort((a, b) =>
+            (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' })
+          )
+        );
         this.loading.set(false);
       },
       error: (error: any) => {

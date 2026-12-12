@@ -3,7 +3,6 @@ package dev.knightcore.proeventiq.service;
 import dev.knightcore.proeventiq.api.model.SeatBlock;
 import dev.knightcore.proeventiq.api.model.SeatBlockInput;
 import dev.knightcore.proeventiq.entity.SeatBlockEntity;
-import dev.knightcore.proeventiq.repository.EventRepository;
 import dev.knightcore.proeventiq.repository.SeatBlockRepository;
 import dev.knightcore.proeventiq.repository.SeatRepository;
 import org.slf4j.Logger;
@@ -20,14 +19,14 @@ public class SeatBlockService {
     private static final Logger log = LoggerFactory.getLogger(SeatBlockService.class);
     
     private final SeatBlockRepository seatBlockRepository;
-    private final EventRepository eventRepository;
+    private final OwnershipService ownershipService;
     private final SeatRepository seatRepository;
     
     public SeatBlockService(SeatBlockRepository seatBlockRepository,
-                            EventRepository eventRepository,
+                            OwnershipService ownershipService,
                             SeatRepository seatRepository) {
         this.seatBlockRepository = seatBlockRepository;
-        this.eventRepository = eventRepository;
+        this.ownershipService = ownershipService;
         this.seatRepository = seatRepository;
     }
     
@@ -35,7 +34,7 @@ public class SeatBlockService {
     public List<SeatBlock> getSeatBlocksByEvent(Long eventId) {
         log.debug("Getting seat blocks for event ID: {}", eventId);
         
-        if (!eventRepository.existsById(eventId)) {
+        if (!ownershipService.ownsEvent(eventId)) {
             log.warn("Event with ID {} not found", eventId);
             throw new IllegalArgumentException("Event not found");
         }
@@ -54,7 +53,7 @@ public class SeatBlockService {
             throw new IllegalArgumentException("Seat block inputs list cannot be empty");
         }
         
-        if (!eventRepository.existsById(eventId)) {
+        if (!ownershipService.ownsEvent(eventId)) {
             log.warn("Event with ID {} not found", eventId);
             throw new IllegalArgumentException("Event not found");
         }
@@ -116,6 +115,6 @@ public class SeatBlockService {
     }
 
     public boolean isEventExists(Long eventId) {
-        return eventRepository.existsById(eventId);
+        return ownershipService.ownsEvent(eventId);
     }
 }

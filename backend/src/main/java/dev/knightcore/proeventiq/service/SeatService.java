@@ -30,20 +30,26 @@ public class SeatService {
     private final SeatRepository seatRepository;
     private final SeatRowRepository seatRowRepository;
     private final SectorRepository sectorRepository;
+    private final OwnershipService ownershipService;
 
     @PersistenceContext
     private EntityManager entityManager;
 
     public SeatService(SeatRepository seatRepository, 
                       SeatRowRepository seatRowRepository,
-                      SectorRepository sectorRepository) {
+                      SectorRepository sectorRepository,
+                      OwnershipService ownershipService) {
         this.seatRepository = seatRepository;
         this.seatRowRepository = seatRowRepository;
         this.sectorRepository = sectorRepository;
+        this.ownershipService = ownershipService;
     }
 
     @Transactional
-    public void updateSectorSeats(Long sectorId, List<SeatRowInput> rowInputs) {
+    public void updateSectorSeats(Long venueId, Long sectorId, List<SeatRowInput> rowInputs) {
+        if (!ownershipService.ownsSector(venueId, sectorId)) {
+            throw new IllegalArgumentException("Sector not found");
+        }
         logger.info("Updating sector seats for sector ID: {}", sectorId);
         
         SectorEntity sector = sectorRepository.findById(sectorId)

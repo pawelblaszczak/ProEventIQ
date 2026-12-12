@@ -22,14 +22,19 @@ import java.util.Optional;
 public class SectorService {
     private final SectorRepository sectorRepository;
     private final VenueRepository venueRepository;
+    private final OwnershipService ownershipService;
 
-    public SectorService(SectorRepository sectorRepository, VenueRepository venueRepository) {
+    public SectorService(SectorRepository sectorRepository, VenueRepository venueRepository, OwnershipService ownershipService) {
         this.sectorRepository = sectorRepository;
         this.venueRepository = venueRepository;
+        this.ownershipService = ownershipService;
     }
 
     @Transactional(readOnly = true)
     public List<SectorDTO> getSectorsByVenue(Long venueId) {
+        if (!ownershipService.ownsVenue(venueId)) {
+            return List.of();
+        }
         return sectorRepository.findByVenue_VenueId(venueId).stream()
                 .map(this::toDTO)
                 .toList();
@@ -37,6 +42,12 @@ public class SectorService {
 
     @Transactional
     public SectorDTO addSector(Long venueId, SectorInputDTO input) {
+        if (!ownershipService.ownsVenue(venueId)) {
+            throw new IllegalArgumentException("Venue not found");
+        }
+        if (input.sourceSectorId() != null && !ownershipService.ownsSector(input.sourceSectorId())) {
+            throw new IllegalArgumentException("Source sector not found");
+        }
         VenueEntity venue = venueRepository.findById(venueId)
                 .orElseThrow(() -> new IllegalArgumentException("Venue not found"));
         SectorEntity entity = new SectorEntity();
@@ -62,12 +73,18 @@ public class SectorService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<SectorDTO> getSector(Long sectorId) {
+    public Optional<SectorDTO> getSector(Long venueId, Long sectorId) {
+        if (!ownershipService.ownsSector(venueId, sectorId)) {
+            return Optional.empty();
+        }
         return sectorRepository.findById(sectorId).map(this::toDTO);
     }
 
     @Transactional
-    public Optional<SectorDTO> updateSector(Long sectorId, SectorInputDTO input) {
+    public Optional<SectorDTO> updateSector(Long venueId, Long sectorId, SectorInputDTO input) {
+        if (!ownershipService.ownsSector(venueId, sectorId)) {
+            return Optional.empty();
+        }
         return sectorRepository.findById(sectorId).map(entity -> {
             entity.setName(input.name());
             entity.setOrderNumber(input.orderNumber());
@@ -85,8 +102,8 @@ public class SectorService {
     }
 
     @Transactional
-    public boolean deleteSector(Long sectorId) {
-        if (sectorRepository.existsById(sectorId)) {
+    public boolean deleteSector(Long venueId, Long sectorId) {
+        if (ownershipService.ownsSector(venueId, sectorId)) {
             sectorRepository.deleteById(sectorId);
             return true;
         }
@@ -94,7 +111,10 @@ public class SectorService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Sector> getSectorWithSeats(Long sectorId) {
+    public Optional<Sector> getSectorWithSeats(Long venueId, Long sectorId) {
+        if (!ownershipService.ownsSector(venueId, sectorId)) {
+            return Optional.empty();
+        }
         return sectorRepository.findById(sectorId).map(this::toSectorWithSeats);
     }
 

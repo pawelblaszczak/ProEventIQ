@@ -4,7 +4,6 @@ import dev.knightcore.proeventiq.api.model.Reservation;
 import dev.knightcore.proeventiq.api.model.ReservationInput;
 import dev.knightcore.proeventiq.entity.ParticipantEntity;
 import dev.knightcore.proeventiq.entity.ReservationEntity;
-import dev.knightcore.proeventiq.repository.EventRepository;
 import dev.knightcore.proeventiq.repository.ParticipantRepository;
 import dev.knightcore.proeventiq.repository.ReservationRepository;
 import dev.knightcore.proeventiq.repository.SeatRepository;
@@ -25,18 +24,18 @@ public class ReservationService {
     private static final Logger log = LoggerFactory.getLogger(ReservationService.class);
     
     private final ReservationRepository reservationRepository;
-    private final EventRepository eventRepository;
+    private final OwnershipService ownershipService;
     private final ParticipantRepository participantRepository;
     private final SeatRepository seatRepository;
     private final EntityManager entityManager;
     
     public ReservationService(ReservationRepository reservationRepository,
-                             EventRepository eventRepository,
+                             OwnershipService ownershipService,
                              ParticipantRepository participantRepository,
                              SeatRepository seatRepository,
                              EntityManager entityManager) {
         this.reservationRepository = reservationRepository;
-        this.eventRepository = eventRepository;
+        this.ownershipService = ownershipService;
         this.participantRepository = participantRepository;
         this.seatRepository = seatRepository;
         this.entityManager = entityManager;
@@ -47,7 +46,7 @@ public class ReservationService {
         log.debug("Getting reservations for event ID: {}", eventId);
         
         // Verify event exists
-        if (!eventRepository.existsById(eventId)) {
+        if (!ownershipService.ownsEvent(eventId)) {
             log.warn("Event with ID {} not found", eventId);
             throw new IllegalArgumentException("Event not found");
         }
@@ -68,7 +67,7 @@ public class ReservationService {
         }
         
         // Verify event exists
-        if (!eventRepository.existsById(eventId)) {
+        if (!ownershipService.ownsEvent(eventId)) {
             log.warn("Event with ID {} not found", eventId);
             throw new IllegalArgumentException("Event not found");
         }
@@ -246,7 +245,7 @@ public class ReservationService {
     
     @Transactional(readOnly = true)
     public boolean isEventExists(Long eventId) {
-        return eventRepository.existsById(eventId);
+        return ownershipService.ownsEvent(eventId);
     }
     
     private Reservation toDto(ReservationEntity entity) {

@@ -128,7 +128,7 @@ public class VenueController implements VenuesApi {
     @Override
     public ResponseEntity<Void> deleteSector(Long venueId, Long sectorId) {
         try {
-            boolean deleted = sectorService.deleteSector(sectorId);
+            boolean deleted = sectorService.deleteSector(venueId, sectorId);
             return deleted ?
                    ResponseEntity.status(HttpStatus.NO_CONTENT).build() :
                    ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -140,7 +140,7 @@ public class VenueController implements VenuesApi {
     @Override
     public ResponseEntity<Sector> getSector(Long venueId, Long sectorId) {
         try {
-            return sectorService.getSector(sectorId)
+            return sectorService.getSector(venueId, sectorId)
                     .map(dto -> ResponseEntity.status(HttpStatus.OK).body(toSector(dto)))
                     .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
         } catch (NumberFormatException e) {
@@ -152,7 +152,7 @@ public class VenueController implements VenuesApi {
     public ResponseEntity<Sector> updateSector(Long venueId, Long sectorId, SectorInput sectorInput) {
         try {
             SectorInputDTO inputDTO = toSectorInputDTO(sectorInput);
-            return sectorService.updateSector(sectorId, inputDTO)
+            return sectorService.updateSector(venueId, sectorId, inputDTO)
                     .map(dto -> ResponseEntity.status(HttpStatus.OK).body(toSector(dto)))
                     .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
         } catch (NumberFormatException e) {
@@ -251,10 +251,10 @@ public class VenueController implements VenuesApi {
             @Valid SectorSeatsInput sectorSeatsInput) {
         try {
             // Update the seats using the SeatService
-            seatService.updateSectorSeats(sectorId, sectorSeatsInput.getRows());
+            seatService.updateSectorSeats(venueId, sectorId, sectorSeatsInput.getRows());
 
             // Return the updated sector with all seats
-            return sectorService.getSectorWithSeats(sectorId)
+            return sectorService.getSectorWithSeats(venueId, sectorId)
                     .map(sector -> ResponseEntity.status(HttpStatus.OK).body(sector))
                     .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
         } catch (NumberFormatException e) {

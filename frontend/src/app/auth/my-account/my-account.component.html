@@ -122,7 +122,7 @@
         <div class="error-content">
           <mat-icon color="warn">error</mat-icon>
           <span>{{ error() }}</span>
-          <button mat-icon-button (click)="error.set(null)" matTooltip="Dismiss error">
+          <button mat-icon-button (click)="error.set(null)" [matTooltip]="'BUTTON.CLOSE' | translate">
             <mat-icon>close</mat-icon>
           </button>
         </div>

@@ -4,7 +4,7 @@ import { MaterialModule } from '../../material.module';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProEventIQService } from '../../api/api/pro-event-iq.service';
 import { Show } from '../../api/model/show';
 import { Subject } from 'rxjs';
@@ -20,6 +20,7 @@ import { ErrorDisplayComponent } from '../../shared/components/error-display';
 })
 export class ShowsListComponent implements OnInit {
   private readonly apiService = inject(ProEventIQService);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   
   shows = signal<Show[]>([]);
@@ -106,7 +107,7 @@ export class ShowsListComponent implements OnInit {
       error: (error: any) => {
         console.error('Error loading shows from API:', error);
         this.isLoading.set(false);
-        this.error.set('Failed to load shows. Please try again later.');
+        this.error.set(this.translate.instant('MESSAGES.LOAD_SHOWS_FAILED'));
       }
     });
   }

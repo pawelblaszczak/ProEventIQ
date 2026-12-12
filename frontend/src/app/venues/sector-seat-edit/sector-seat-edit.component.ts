@@ -249,7 +249,7 @@ export class SectorSeatEditComponent implements OnInit, AfterViewInit, OnDestroy
     const sectorId = sectorIdParam ? Number(sectorIdParam) : null;
 
     if (!venueId || !sectorId) {
-      this.error.set('Missing venue or sector ID');
+      this.error.set(this.translate.instant('MESSAGES.MISSING_IDS'));
       return;
     }
 
@@ -327,7 +327,7 @@ export class SectorSeatEditComponent implements OnInit, AfterViewInit, OnDestroy
           const sector = venue.sectors?.find(s => s.sectorId === this.sectorId());
           
           if (!sector) {
-            this.error.set('Sector not found in venue');
+            this.error.set(this.translate.instant('MESSAGES.SECTOR_NOT_FOUND'));
             return;
           }
 
@@ -361,7 +361,7 @@ export class SectorSeatEditComponent implements OnInit, AfterViewInit, OnDestroy
         },
         error: (err) => {
           console.error('Error loading venue:', err);
-          this.error.set('Failed to load venue data: ' + (err.message || err));
+          this.error.set(this.translate.instant('MESSAGES.LOAD_VENUE_DATA_FAILED', { error: err.message || err }));
         }
       });
   }
@@ -1780,7 +1780,7 @@ export class SectorSeatEditComponent implements OnInit, AfterViewInit, OnDestroy
       
     } catch (error) {
       console.error('Error saving changes:', error);
-      this.snackBar.open(this.translate.instant('VENUES.SECTOR_EDIT.SNACKBAR.SAVE_ERROR', { error: error instanceof Error ? error.message : 'Unknown error' }), this.translate.instant('BUTTON.CLOSE'), { duration: 5000 });
+      this.snackBar.open(this.translate.instant('VENUES.SECTOR_EDIT.SNACKBAR.SAVE_ERROR', { error: error instanceof Error ? error.message : this.translate.instant('MESSAGES.UNKNOWN_ERROR') }), this.translate.instant('BUTTON.CLOSE'), { duration: 5000 });
     } finally {
       this.saving.set(false);
     }

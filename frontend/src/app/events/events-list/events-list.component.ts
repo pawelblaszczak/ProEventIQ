@@ -149,7 +149,7 @@ export class EventsListComponent implements OnInit {
       error: (error: any) => {
         console.error('Error loading events from API:', error);
         this.isLoading.set(false);
-        this.error.set('Failed to load events. Please try again later.');
+        this.error.set(this.translate.instant('MESSAGES.LOAD_EVENTS_FAILED'));
       }
     });
   }

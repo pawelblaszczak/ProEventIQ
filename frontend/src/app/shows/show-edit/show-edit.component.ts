@@ -8,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProEventIQService } from '../../api/api/pro-event-iq.service';
 import { Show } from '../../api/model/show';
 import { ShowInput } from '../../api/model/show-input';
@@ -34,6 +34,7 @@ import { ShowInput } from '../../api/model/show-input';
 })
 export class ShowEditComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly showApi = inject(ProEventIQService);
   
@@ -102,13 +103,13 @@ export class ShowEditComponent {
       
       // Validate file type
       if (!file.type.startsWith('image/')) {
-        this.error.set('Please select a valid image file.');
+        this.error.set(this.translate.instant('MESSAGES.IMAGE_INVALID'));
         return;
       }
       
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        this.error.set('Image file size must be less than 5MB.');
+        this.error.set(this.translate.instant('MESSAGES.IMAGE_TOO_LARGE'));
         return;
       }
       

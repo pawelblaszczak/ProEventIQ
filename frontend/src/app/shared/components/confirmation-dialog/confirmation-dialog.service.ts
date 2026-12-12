@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
 import { ConfirmationDialogComponent, ConfirmationDialogData } from './confirmation-dialog.component';
 
 @Injectable({
@@ -8,6 +9,7 @@ import { ConfirmationDialogComponent, ConfirmationDialogData } from './confirmat
 })
 export class ConfirmationDialogService {
   private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
 
   /**
    * Opens a confirmation dialog with the provided data
@@ -33,11 +35,14 @@ export class ConfirmationDialogService {
    * @returns Observable<boolean>
    */
   confirmDelete(itemName: string, itemType: string = 'item'): Observable<boolean> {
+    const typeKey = `DIALOG.DELETE.${itemType.toUpperCase()}`;
+    const title = this.translate.instant(typeKey);
+    const resolvedTitle = title === typeKey ? this.translate.instant('DIALOG.DELETE.ITEM') : title;
     const data: ConfirmationDialogData = {
-      title: `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`,
-      message: `Are you sure you want to delete "${itemName}"? This action cannot be undone.`,
-      confirmButtonText: `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`,
-      cancelButtonText: 'Cancel',
+      title: resolvedTitle,
+      message: this.translate.instant('DIALOG.DELETE_MESSAGE', { name: itemName }),
+      confirmButtonText: resolvedTitle,
+      cancelButtonText: this.translate.instant('BUTTON.CANCEL'),
       confirmButtonColor: 'warn',
       icon: 'delete_forever'
     };
@@ -52,12 +57,12 @@ export class ConfirmationDialogService {
    * @param confirmText Confirm button text
    * @returns Observable<boolean>
    */
-  confirmAction(title: string, message: string, confirmText: string = 'Confirm'): Observable<boolean> {
+  confirmAction(title: string, message: string, confirmText: string = this.translate.instant('BUTTON.CONFIRM')): Observable<boolean> {
     const data: ConfirmationDialogData = {
       title,
       message,
       confirmButtonText: confirmText,
-      cancelButtonText: 'Cancel',
+      cancelButtonText: this.translate.instant('BUTTON.CANCEL'),
       confirmButtonColor: 'primary',
       icon: 'help_outline'
     };

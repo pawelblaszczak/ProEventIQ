@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslateService } from '@ngx-translate/core';
 
 export interface ConfirmationDialogData {
   title: string;
@@ -31,8 +32,9 @@ export class ConfirmationDialogComponent {
 
   constructor() {
     // Set default values
-    this.data.confirmButtonText = this.data.confirmButtonText || 'Confirm';
-    this.data.cancelButtonText = this.data.cancelButtonText || 'Cancel';
+    const translate = inject(TranslateService);
+    this.data.confirmButtonText = this.data.confirmButtonText || translate.instant('BUTTON.CONFIRM');
+    this.data.cancelButtonText = this.data.cancelButtonText || translate.instant('BUTTON.CANCEL');
     this.data.confirmButtonColor = this.data.confirmButtonColor || 'primary';
     this.data.icon = this.data.icon || 'help_outline';
   }

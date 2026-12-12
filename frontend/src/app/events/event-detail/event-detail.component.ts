@@ -295,10 +295,10 @@ export class EventDetailComponent implements OnInit {
     const eventId = this.eventId();
     if (!eventId) return;
     this.confirmationDialog.confirm({
-      title: 'Delete Participant',
-      message: 'Are you sure you want to remove this participant?',
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel',
+      title: this.translate.instant('DIALOG.DELETE.PARTICIPANT'),
+      message: this.translate.instant('DIALOG.DELETE_PARTICIPANT_MSG'),
+      confirmButtonText: this.translate.instant('BUTTON.DELETE'),
+      cancelButtonText: this.translate.instant('BUTTON.CANCEL'),
       confirmButtonColor: 'warn',
       icon: 'delete_forever'
     }).subscribe(confirmed => {
@@ -350,16 +350,16 @@ export class EventDetailComponent implements OnInit {
       error: (err) => {
         console.error('Error generating participant ticket:', err);
         // Enhanced error handling with user-friendly messages
-        let errorMessage = 'Failed to generate ticket. ';
+        let errorMessage = this.translate.instant('MESSAGES.TICKET_FAILED') + ' ';
         
         if (err.status === 404) {
-          errorMessage += 'Participant or event not found.';
+          errorMessage += this.translate.instant('MESSAGES.TICKET_NOT_FOUND');
         } else if (err.status === 500) {
-          errorMessage += 'Server error occurred. Please try again later.';
+          errorMessage += this.translate.instant('MESSAGES.SERVER_ERROR');
         } else if (err.error && typeof err.error === 'string') {
           errorMessage += err.error;
         } else {
-          errorMessage += 'Please try again or contact support.';
+          errorMessage += this.translate.instant('MESSAGES.TRY_AGAIN_OR_SUPPORT');
         }
         
         // Here you can add a snackbar notification or alert
@@ -395,15 +395,15 @@ export class EventDetailComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error generating participant map:', err);
-        let errorMessage = 'Failed to generate map. ';
+        let errorMessage = this.translate.instant('MESSAGES.MAP_FAILED') + ' ';
         if (err.status === 404) {
-          errorMessage += 'Participant, event or venue layout not found.';
+          errorMessage += this.translate.instant('MESSAGES.MAP_NOT_FOUND');
         } else if (err.status === 501) {
-          errorMessage += 'Map generation is not yet implemented on the server.';
+          errorMessage += this.translate.instant('MESSAGES.MAP_NOT_IMPLEMENTED');
         } else if (err.error && typeof err.error === 'string') {
           errorMessage += err.error;
         } else {
-          errorMessage += 'Please try again or contact support.';
+          errorMessage += this.translate.instant('MESSAGES.TRY_AGAIN_OR_SUPPORT');
         }
         alert(errorMessage);
       }
@@ -416,7 +416,7 @@ export class EventDetailComponent implements OnInit {
 
     const participantCount = this.participants().length;
     if (participantCount === 0) {
-      alert('No participants found for this event.');
+      alert(this.translate.instant('MESSAGES.NO_PARTICIPANTS'));
       return;
     }
 
@@ -444,16 +444,16 @@ export class EventDetailComponent implements OnInit {
       error: (err) => {
         console.error('Error generating ZIP file with participant tickets:', err);
         // Enhanced error handling with user-friendly messages
-        let errorMessage = 'Failed to generate tickets ZIP file. ';
+        let errorMessage = this.translate.instant('MESSAGES.ZIP_FAILED') + ' ';
         
         if (err.status === 404) {
-          errorMessage += 'Event not found or no participants registered.';
+          errorMessage += this.translate.instant('MESSAGES.ZIP_NOT_FOUND');
         } else if (err.status === 500) {
-          errorMessage += 'Server error occurred. Please try again later.';
+          errorMessage += this.translate.instant('MESSAGES.SERVER_ERROR');
         } else if (err.error && typeof err.error === 'string') {
           errorMessage += err.error;
         } else {
-          errorMessage += 'Please try again or contact support.';
+          errorMessage += this.translate.instant('MESSAGES.TRY_AGAIN_OR_SUPPORT');
         }
         
         // Here you can add a snackbar notification or alert
@@ -652,10 +652,10 @@ export class EventDetailComponent implements OnInit {
     if (!event) return;
 
     this.confirmationDialog.confirm({
-      title: 'Delete Event',
-      message: `Are you sure you want to delete "${event.showName}" at ${event.venueName}? This action cannot be undone.`,
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel',
+      title: this.translate.instant('DIALOG.DELETE.EVENT'),
+      message: this.translate.instant('DIALOG.DELETE_EVENT_MSG', { show: event.showName, venue: event.venueName }),
+      confirmButtonText: this.translate.instant('BUTTON.DELETE'),
+      cancelButtonText: this.translate.instant('BUTTON.CANCEL'),
       confirmButtonColor: 'warn',
       icon: 'delete_forever'
     }).subscribe(confirmed => {
@@ -674,7 +674,7 @@ export class EventDetailComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error deleting event:', error);
-        this.error.set('Failed to delete event. Please try again.');
+        this.error.set(this.translate.instant('MESSAGES.DELETE_EVENT_FAILED'));
         this.loading.set(false);
       }
     });

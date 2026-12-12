@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Venue } from '../../api/model/venue';
 import { ProEventIQService } from '../../api/api/pro-event-iq.service';
 import { ConfirmationDialogService } from '../../shared';
@@ -36,6 +36,7 @@ import { VenueMapEditComponent } from '../venue-map-edit/venue-map-edit.componen
 })
 export class VenueDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly venueApi = inject(ProEventIQService);
   private readonly confirmationDialog = inject(ConfirmationDialogService);
@@ -66,7 +67,7 @@ export class VenueDetailComponent {
         this.loading.set(false);
       },
       error: (err: any) => {
-        this.error.set('Failed to load venue.');
+        this.error.set(this.translate.instant('MESSAGES.LOAD_VENUE_FAILED'));
         this.loading.set(false);
         console.error('Error loading venue data:', err);
       }
@@ -88,7 +89,7 @@ export class VenueDetailComponent {
     const venue = this.venue();
     if (!venueId || !venue) return;
 
-    this.confirmationDialog.confirmDelete(venue.name ?? 'this venue', 'venue')
+    this.confirmationDialog.confirmDelete(venue.name ?? this.translate.instant('DIALOG.THIS_VENUE'), 'venue')
       .subscribe(confirmed => {
         if (confirmed) {
           this.loading.set(true);
@@ -99,7 +100,7 @@ export class VenueDetailComponent {
             },
             error: err => {
               console.error('Error deleting venue:', err);
-              let errorMessage = 'Failed to delete venue.';
+              let errorMessage = this.translate.instant('MESSAGES.DELETE_VENUE_FAILED');
               if (err?.error?.message) {
                 errorMessage += ' ' + err.error.message;
               } else if (typeof err?.error === 'string') {

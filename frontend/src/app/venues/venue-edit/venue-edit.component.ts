@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -33,6 +33,7 @@ import { Venue } from '../../api/model/venue';
 })
 export class VenueEditComponent {
   private route = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
   private router = inject(Router);
   private venueApi = inject(ProEventIQService);
   form: FormGroup;
@@ -90,7 +91,7 @@ export class VenueEditComponent {
         this.loading.set(false);
       },
       error: err => {
-        this.error.set('Failed to load venue.');
+        this.error.set(this.translate.instant('MESSAGES.LOAD_VENUE_FAILED'));
         this.loading.set(false);
       }
     });
@@ -121,7 +122,7 @@ export class VenueEditComponent {
           this.thumbnailContentType = contentType;
         }, 0);
       });reader.addEventListener('error', (error) => {
-        this.error.set('Failed to read the selected file. Please try again.');
+        this.error.set(this.translate.instant('MESSAGES.FILE_READ_FAILED'));
       });
         // Read the file as a data URL
       reader.readAsDataURL(file);

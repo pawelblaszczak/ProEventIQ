@@ -4,7 +4,7 @@ import { MaterialModule } from '../../material.module';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProEventIQService } from '../../api/api/pro-event-iq.service';
 import { Venue } from '../../api/model/venue';
 import { Subject } from 'rxjs';
@@ -20,6 +20,7 @@ import { ErrorDisplayComponent } from '../../shared/components/error-display';
 })
 export class VenuesListComponent implements OnInit, OnDestroy {
   private readonly apiService = inject(ProEventIQService);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
 
   venues = signal<Venue[]>([]);
@@ -118,7 +119,7 @@ export class VenuesListComponent implements OnInit, OnDestroy {
       error: (error: any) => {
         console.error('Error loading venues from API:', error);
         this.isLoading.set(false);
-        this.error.set('Failed to load venues. Please try again later.');
+        this.error.set(this.translate.instant('MESSAGES.LOAD_VENUES_FAILED'));
       }
     });
   }

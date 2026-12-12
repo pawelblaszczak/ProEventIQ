@@ -64,11 +64,11 @@ export class PrintMapComponent implements OnInit {
         if (!isNaN(eventId)) {
           this.fetchEvent(eventId);
         } else {
-          this.error.set('Invalid event ID');
+          this.error.set(this.translate.instant('MESSAGES.INVALID_EVENT_ID'));
           this.loading.set(false);
         }
       } else {
-        this.error.set('No event ID specified');
+        this.error.set(this.translate.instant('MESSAGES.NO_EVENT_ID'));
         this.loading.set(false);
       }
     });

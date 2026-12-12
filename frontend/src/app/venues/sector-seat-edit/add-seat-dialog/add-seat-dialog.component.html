@@ -13,7 +13,7 @@
         <mat-label>{{ 'VENUES.SECTOR_EDIT.DIALOG.ADD_SEAT.ROW_LABEL' | translate }}</mat-label>
         <mat-select formControlName="selectedRowId" required (selectionChange)="onSelectedRowChange($event.value)">
           <mat-option *ngFor="let row of data.rows" [value]="row.seatRowId">
-            {{ row.name || 'Row ' + row.orderNumber }}
+            {{ row.name || ('DIALOG.ROW_FALLBACK' | translate: { number: row.orderNumber }) }}
           </mat-option>
         </mat-select>
         <mat-error *ngIf="addSeatForm.get('selectedRowId')?.hasError('required')">

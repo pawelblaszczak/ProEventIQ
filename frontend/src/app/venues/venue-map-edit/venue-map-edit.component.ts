@@ -732,7 +732,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
           this.fetchVenue(id);
         } else {
           console.error('No venue ID found in route parameters');
-          this.error.set('No venue ID specified');
+          this.error.set(this.translate.instant('MESSAGES.NO_VENUE_ID'));
           this.loading.set(false);
         }
       });
@@ -767,7 +767,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       },
       error: (err) => {
         console.error('Failed loading participants', err);
-        this.participantsError.set('Failed to load participants');
+        this.participantsError.set(this.translate.instant('MESSAGES.LOAD_PARTICIPANTS_FAILED'));
         this.participantsLoading.set(false);
       }
     });
@@ -1544,7 +1544,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       },
       error: (err: any) => {
         console.error('Error fetching venue:', err);
-        this.error.set('Failed to load venue.');
+        this.error.set(this.translate.instant('MESSAGES.LOAD_VENUE_FAILED'));
         this.loading.set(false);
         console.error('Error loading venue data:', err);
       }
@@ -5102,30 +5102,30 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     }
 
     // Build confirmation prompt text depending on selection
-    let title = 'Clear Allocations';
+    let title = this.translate.instant('DIALOG.CLEAR_ALLOCATIONS_TITLE');
     let message = '';
     if (selected && selected.length > 0 && selectedParticipantId != null) {
       if (selectedParticipantId === this.BLOCKED_PARTICIPANT_ID) {
-        title = 'Clear Blocked Seats';
-        message = 'Are you sure you want to clear blocked seats inside the selected sector(s)? This will unblock matching seats (you can save or cancel afterwards).';
+        title = this.translate.instant('DIALOG.CLEAR_BLOCKED_TITLE');
+        message = this.translate.instant('DIALOG.CLEAR_BLOCKED_SECTORS_MSG');
       } else {
         const participant = this.participants().find(p => p.participantId === selectedParticipantId);
-        const pname = participant?.name ?? `participant ${selectedParticipantId}`;
-        title = 'Clear Selected Allocations';
-        message = `Are you sure you want to clear allocations for ${pname} inside the selected sector(s)? This will unassign matching seats (you can save or cancel afterwards).`;
+        const pname = participant?.name ?? `#${selectedParticipantId}`;
+        title = this.translate.instant('DIALOG.CLEAR_SELECTED_TITLE');
+        message = this.translate.instant('DIALOG.CLEAR_PARTICIPANT_SECTORS_MSG', { name: pname });
       }
     } else if (selected && selected.length > 0) {
-      title = 'Clear Selected Allocations';
-      message = 'Are you sure you want to clear allocations only for the selected sector(s)? This will unassign seats inside the selected sectors (you can save or cancel afterwards).';
+      title = this.translate.instant('DIALOG.CLEAR_SELECTED_TITLE');
+      message = this.translate.instant('DIALOG.CLEAR_SECTORS_MSG');
     } else if (selectedParticipantId != null) {
       if (selectedParticipantId === this.BLOCKED_PARTICIPANT_ID) {
-        title = 'Clear Blocked Seats';
-        message = 'Are you sure you want to clear blocked seats across the venue? This will unblock all seats currently blocked (you can save or cancel afterwards).';
+        title = this.translate.instant('DIALOG.CLEAR_BLOCKED_TITLE');
+        message = this.translate.instant('DIALOG.CLEAR_BLOCKED_VENUE_MSG');
       } else {
         const participant = this.participants().find(p => p.participantId === selectedParticipantId);
-        const pname = participant?.name ?? `participant ${selectedParticipantId}`;
-        title = 'Clear Participant Allocations';
-        message = `Are you sure you want to clear allocations for ${pname} across the venue? This will unassign all seats currently reserved for this participant (you can save or cancel afterwards).`;
+        const pname = participant?.name ?? `#${selectedParticipantId}`;
+        title = this.translate.instant('DIALOG.CLEAR_PARTICIPANT_TITLE');
+        message = this.translate.instant('DIALOG.CLEAR_PARTICIPANT_VENUE_MSG', { name: pname });
       }
     }
 
@@ -5133,8 +5133,8 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     const confirmed = await firstValueFrom(this.confirmationDialog.confirm({
       title,
       message,
-      confirmButtonText: 'Yes, Clear',
-      cancelButtonText: 'Keep'
+      confirmButtonText: this.translate.instant('DIALOG.YES_CLEAR'),
+      cancelButtonText: this.translate.instant('DIALOG.KEEP')
     }));
 
     if (!confirmed) return;
@@ -5365,10 +5365,10 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       if (!this.hasReservationChanges()) return;
       
       const confirmed = await firstValueFrom(this.confirmationDialog.confirm({
-        title: 'Cancel Reservation Changes',
-        message: 'Are you sure you want to cancel all unsaved reservation changes?',
-        confirmButtonText: 'Yes, Cancel',
-        cancelButtonText: 'Keep Editing'
+        title: this.translate.instant('DIALOG.CANCEL_RESERVATION_TITLE'),
+        message: this.translate.instant('DIALOG.CANCEL_RESERVATION_MSG'),
+        confirmButtonText: this.translate.instant('DIALOG.YES_CANCEL'),
+        cancelButtonText: this.translate.instant('DIALOG.KEEP_EDITING')
       }));
 
       if (confirmed) {
@@ -5387,10 +5387,10 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     if (!this.hasChanges()) return;
 
     const confirmed = await firstValueFrom(this.confirmationDialog.confirm({
-      title: 'Cancel Changes',
-      message: 'Are you sure you want to cancel all unsaved changes?',
-      confirmButtonText: 'Yes, Cancel',
-      cancelButtonText: 'Keep Editing'
+      title: this.translate.instant('DIALOG.CANCEL_CHANGES_TITLE'),
+      message: this.translate.instant('DIALOG.CANCEL_CHANGES_MSG'),
+      confirmButtonText: this.translate.instant('DIALOG.YES_CANCEL'),
+      cancelButtonText: this.translate.instant('DIALOG.KEEP_EDITING')
     }));
 
     if (confirmed) {
@@ -6197,10 +6197,10 @@ console.log("addSelectionIndicators2");
   public async cancelPrintMapChanges(): Promise<void> {
     if (!this.hasParticipantLabelChanges()) return;
     const confirmed = await firstValueFrom(this.confirmationDialog.confirm({
-      title: 'Cancel Changes',
-      message: 'Are you sure you want to cancel your label position changes?',
-      confirmButtonText: 'Yes, Cancel',
-      cancelButtonText: 'Keep Editing'
+      title: this.translate.instant('DIALOG.CANCEL_CHANGES_TITLE'),
+      message: this.translate.instant('DIALOG.CANCEL_LABELS_MSG'),
+      confirmButtonText: this.translate.instant('DIALOG.YES_CANCEL'),
+      cancelButtonText: this.translate.instant('DIALOG.KEEP_EDITING')
     }));
 
     if (confirmed) {
@@ -6346,7 +6346,7 @@ console.log("addSelectionIndicators2");
 
     const venueId = this.getCurrentVenueIdForClipboard();
     if (!venueId) {
-      this.snackBar.open('Cannot copy blocked seats: venue context is missing.', this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_COPY_NO_VENUE'), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2500,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6356,7 +6356,7 @@ console.log("addSelectionIndicators2");
 
     const blockedSeatIds = this.getBlockedSeatIdsFromCurrentMap();
     if (blockedSeatIds.length === 0) {
-      this.snackBar.open('There are no blocked seats to copy.', this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_NONE_TO_COPY'), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2000,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6371,13 +6371,13 @@ console.log("addSelectionIndicators2");
         copiedAt: Date.now()
       };
       localStorage.setItem(this.blockedSeatsClipboardStorageKey, JSON.stringify(payload));
-      this.snackBar.open(`Copied ${blockedSeatIds.length} blocked seat${blockedSeatIds.length === 1 ? '' : 's'}.`, this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_COPIED', { count: blockedSeatIds.length }), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2500,
         horizontalPosition: 'center',
         verticalPosition: 'top'
       });
     } catch {
-      this.snackBar.open('Failed to copy blocked seats.', this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_COPY_FAILED'), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2500,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6401,7 +6401,7 @@ console.log("addSelectionIndicators2");
     const venueId = this.getCurrentVenueIdForClipboard();
     const clipboard = this.readBlockedSeatsClipboard();
     if (!venueId || !clipboard) {
-      this.snackBar.open('No blocked-seat copy is available.', this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_NO_COPY'), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2200,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6410,7 +6410,7 @@ console.log("addSelectionIndicators2");
     }
 
     if (clipboard.venueId !== venueId) {
-      this.snackBar.open('Blocked seats can only be pasted within the same venue.', this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_OTHER_VENUE'), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2800,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6469,8 +6469,8 @@ console.log("addSelectionIndicators2");
       this.pendingCountSignal.set(this.pendingReservationChanges.length);
       try { this.createAllocationOverlays(); } catch { /* ignore */ }
 
-      const missingSuffix = missingCount > 0 ? ` ${missingCount} seat${missingCount === 1 ? '' : 's'} were not found in this map.` : '';
-      this.snackBar.open(`Pasted blocked status to ${changedCount} seat${changedCount === 1 ? '' : 's'}.${missingSuffix}`, this.translate.instant('BUTTON.CLOSE'), {
+      const missingSuffix = missingCount > 0 ? this.translate.instant('MESSAGES.BLOCKED_PASTE_MISSING', { count: missingCount }) : '';
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_PASTED', { count: changedCount, suffix: missingSuffix }), this.translate.instant('BUTTON.CLOSE'), {
         duration: 3200,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6479,7 +6479,7 @@ console.log("addSelectionIndicators2");
     }
 
     if (missingCount > 0) {
-      this.snackBar.open('Copied seats are not present in this map.', this.translate.instant('BUTTON.CLOSE'), {
+      this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_NOT_IN_MAP'), this.translate.instant('BUTTON.CLOSE'), {
         duration: 2500,
         horizontalPosition: 'center',
         verticalPosition: 'top'
@@ -6487,7 +6487,7 @@ console.log("addSelectionIndicators2");
       return;
     }
 
-    this.snackBar.open('All copied blocked seats are already blocked.', this.translate.instant('BUTTON.CLOSE'), {
+    this.snackBar.open(this.translate.instant('MESSAGES.BLOCKED_ALREADY'), this.translate.instant('BUTTON.CLOSE'), {
       duration: 2200,
       horizontalPosition: 'center',
       verticalPosition: 'top'

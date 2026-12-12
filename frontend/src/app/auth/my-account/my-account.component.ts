@@ -9,7 +9,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { KeycloakAuthService } from '../keycloak/keycloak.service';
 import { UserService } from '../../shared/services/user.service';
 
@@ -35,6 +35,7 @@ import { UserService } from '../../shared/services/user.service';
 })
 export class MyAccountComponent implements OnInit {
   private readonly authService = inject(KeycloakAuthService);
+  private readonly translate = inject(TranslateService);
   private readonly userService = inject(UserService);
 
   public loading = signal(false);
@@ -145,7 +146,7 @@ export class MyAccountComponent implements OnInit {
         this.loading.set(false);
       })
       .catch((error) => {
-        this.error.set('Failed to refresh profile');
+        this.error.set(this.translate.instant('MESSAGES.REFRESH_PROFILE_FAILED'));
         this.loading.set(false);
       });
   }

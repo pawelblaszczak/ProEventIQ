@@ -103,19 +103,20 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     const parent = group || (seat.getParent() as Konva.Group);
     if (!parent) return;
 
-    const seatName = seat.name(); 
-    const crossName1 = `${seatName}-cross-1`;
-    const crossName2 = `${seatName}-cross-2`;
-    
-    // Remove existing cross lines
-    const existingCross1 = parent.findOne(`.${crossName1}`);
-    if (existingCross1) existingCross1.destroy();
-    const existingCross2 = parent.findOne(`.${crossName2}`);
-    if (existingCross2) existingCross2.destroy();
+    const seatId = seat.getAttr('seatId') as number | undefined;
+    const existingCrosses = seatId == null ? undefined : this.seatCrosses.get(seatId);
+    if (existingCrosses) {
+      existingCrosses[0].destroy();
+      existingCrosses[1].destroy();
+      this.seatCrosses.delete(seatId!);
+    }
 
     // IMPORTANT: seat cross markers should only appear when seats are visible.
     // Otherwise toggling seats OFF should hide *all* seat-level visuals, including blocked markers.
     if (participantId === this.BLOCKED_PARTICIPANT_ID && this.showSeats()) {
+        const seatName = seat.name();
+        const crossName1 = `${seatName}-cross-1`;
+        const crossName2 = `${seatName}-cross-2`;
         const x = seat.x();
         const y = seat.y();
         const r = seat.radius();
@@ -138,6 +139,9 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
         
         parent.add(line1);
         parent.add(line2);
+        if (seatId != null) {
+          this.seatCrosses.set(seatId, [line1, line2]);
+        }
         // Ensure lines are on top of seat
         line1.moveToTop();
         line2.moveToTop();
@@ -148,60 +152,44 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
    * Returns the number of seats reserved for a participant (from reservationData)
    */
   getReservedSeatsForParticipant(participant: Participant): number {
-  if (!participant) return 0;
-  // Read pendingCountSignal so Angular tracks pending changes and updates template
-  void this.pendingCountSignal();
-    // Build a map of seatId -> authoritative participantId from reservationData
-    const seatAssignment = new Map<number, number | null>();
-    if (this.reservationData) {
-      this.reservationData.forEach(r => {
-        if (r.seatId != null) seatAssignment.set(r.seatId, r.participantId ?? null);
-      });
-    }
-
-    // Apply pending changes (overrides) so we compute the effective assignment
-    this.pendingReservationMap.forEach(p => {
-      if (p.seatId != null) {
-        // If pending participantId is undefined -> unassigned
-        seatAssignment.set(p.seatId, (p.participantId == null) ? null : p.participantId);
-      }
-    });
-
-    // Count seats currently assigned (authoritative overridden by pending)
-    let count = 0;
-    const pid = participant.participantId;
-    seatAssignment.forEach(assignedPid => {
-      if (assignedPid === pid) count++;
-    });
-    return count;
+    if (!participant) return 0;
+    this.ensureSeatAssignmentCounts();
+    return this.seatAssignmentCounts.get(participant.participantId) ?? 0;
   }
 
   getBlockedSeatsCount(): number {
-    // Read pendingCountSignal so Angular tracks pending changes and updates template
-    void this.pendingCountSignal();
-    
-    // Build a map of seatId -> authoritative participantId from reservationData
-    const seatAssignment = new Map<number, number | null>();
-    if (this.reservationData) {
-      this.reservationData.forEach(r => {
-        if (r.seatId != null) seatAssignment.set(r.seatId, r.participantId ?? null);
-      });
-    }
+    this.ensureSeatAssignmentCounts();
+    return this.blockedSeatCount;
+  }
 
-    // Apply pending changes (overrides) so we compute the effective assignment
-    this.pendingReservationMap.forEach(p => {
-      if (p.seatId != null) {
-        // If pending participantId is undefined -> unassigned
-        seatAssignment.set(p.seatId, (p.participantId == null) ? null : p.participantId);
+  private ensureSeatAssignmentCounts(): void {
+    if (!this.seatAssignmentCountsDirty) return;
+
+    this.seatAssignmentCounts.clear();
+    this.blockedSeatCount = 0;
+    const assignments = new Map<number, number | null>();
+
+    for (const reservation of this.reservationData ?? []) {
+      if (reservation.seatId != null) {
+        assignments.set(reservation.seatId, reservation.participantId ?? null);
+      }
+    }
+    this.pendingReservationMap.forEach(change => {
+      assignments.set(change.seatId, change.participantId ?? null);
+    });
+
+    assignments.forEach(participantId => {
+      if (participantId == null) return;
+      this.seatAssignmentCounts.set(
+        participantId,
+        (this.seatAssignmentCounts.get(participantId) ?? 0) + 1
+      );
+      if (participantId === this.BLOCKED_PARTICIPANT_ID) {
+        this.blockedSeatCount++;
       }
     });
 
-    // Count seats currently blocked
-    let count = 0;
-    seatAssignment.forEach(assignedPid => {
-      if (assignedPid === this.BLOCKED_PARTICIPANT_ID) count++;
-    });
-    return count;
+    this.seatAssignmentCountsDirty = false;
   }
 
   @ViewChild('canvasContainer', { static: false }) canvasContainer!: ElementRef<HTMLDivElement>;
@@ -289,6 +277,8 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
   private dragLayer: Konva.Layer | null = null; // Special layer for dragging operations
   private readonly sectorGroups = new Map<number, Konva.Group>();
   private readonly sectorSeats = new Map<number, Konva.Circle[]>(); // Cache seat objects
+  private readonly seatsById = new Map<number, Konva.Circle>();
+  private readonly seatCrosses = new Map<number, [Konva.Line, Konva.Line]>();
   private readonly sectorOutlines = new Map<number, Konva.Line>(); // Cache outline objects
   private readonly sectorLabels = new Map<number, { name: Konva.Text; seats: Konva.Text; blocked?: Konva.Text; bgRect?: Konva.Rect }>(); // Cache label objects
   private initialDragPositions = new Map<number, { x: number; y: number }>();
@@ -315,6 +305,9 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     seatId: number;
     oldParticipantId?: number;
   }>();
+  private readonly seatAssignmentCounts = new Map<number, number>();
+  private blockedSeatCount = 0;
+  private seatAssignmentCountsDirty = true;
   
   private getParticipantColor(participantId: number | null): string {
     // console.log('getParticipantColor called with participantId:', participantId);
@@ -386,6 +379,8 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     });
     this.sectorGroups.clear();
     this.sectorSeats.clear();
+    this.seatsById.clear();
+    this.seatCrosses.clear();
     this.sectorOutlines.clear();
     this.sectorLabels.clear();
     
@@ -607,6 +602,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       
       if (changes['reservationData'] && this.reservationData) {
         console.log('Updated reservations from input:', this.reservationData.length);
+        this.seatAssignmentCountsDirty = true;
         shouldApplyReservations = true;
       }
       
@@ -884,6 +880,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       // Refresh the array and flag
       this.pendingReservationChanges = Array.from(this.pendingReservationMap.values());
       this.hasReservationChanges.set(this.pendingReservationChanges.length > 0);
+      this.seatAssignmentCountsDirty = true;
       // Update reactive pending count so templates depending on counts update immediately
       this.pendingCountSignal.set(this.pendingReservationChanges.length);
 
@@ -906,20 +903,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
 
   // Helper to find a Konva seat circle by seatId across all sectors
   private getSeatById(seatId: number): Konva.Circle | undefined {
-    let found: Konva.Circle | undefined;
-    this.sectorSeats.forEach(seats => {
-      if (found) return;
-      for (const s of seats) {
-        try {
-          const sid = s.getAttr('seatId') as number | undefined;
-          if (sid === seatId) {
-            found = s;
-            break;
-          }
-        } catch (e) { /* ignore */ }
-      }
-    });
-    return found;
+    return this.seatsById.get(seatId);
   }
 
   // Helper method to find existing reservation ID for a seat
@@ -1107,21 +1091,19 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       return;
     }
     
-    // Get all seat objects from all sectors
-    const allSeats: Konva.Circle[] = [];
-    this.sectorSeats.forEach(seats => allSeats.push(...seats));
-    console.log('Total seats found:', allSeats.length);
+    console.log('Total seats found:', this.seatsById.size);
     
     // Reset local initial assignments and pending changes when reapplying
     this.initialSeatAssignments.clear();
     this.pendingReservationMap.clear();
     this.pendingReservationChanges = [];
     this.hasReservationChanges.set(false);
+    this.seatAssignmentCountsDirty = true;
   // Reset reactive pending count so participant panel updates
   this.pendingCountSignal.set(0);
 
     // Clear existing visual assignments; originalParticipantId will be set below when reservation exists
-    allSeats.forEach(seat => {
+    this.seatsById.forEach(seat => {
       seat.setAttr('participantId', null);
       seat.setAttr('originalParticipantId', null);
       this.updateSeatAppearance(seat, null);
@@ -1131,7 +1113,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     this.reservationData.forEach(reservation => {
       console.log('Processing reservation:', reservation);
       if (reservation.seatId && reservation.participantId) {
-        const seat = allSeats.find(s => s.getAttr('seatId') === reservation.seatId);
+        const seat = this.seatsById.get(reservation.seatId);
         console.log('Found seat for reservation:', !!seat, 'seatId:', reservation.seatId);
         if (seat) {
           console.log('Applying color to seat for participant:', reservation.participantId);
@@ -1776,11 +1758,9 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
               
               // Ensure cross lines are also visible and on top if they exist
               if (group) {
-                const seatName = seat.name();
-                const crossName1 = `${seatName}-cross-1`;
-                const crossName2 = `${seatName}-cross-2`;
-                const line1 = group.findOne(`.${crossName1}`);
-                const line2 = group.findOne(`.${crossName2}`);
+                const crosses = this.seatCrosses.get(seat.getAttr('seatId'));
+                const line1 = crosses?.[0];
+                const line2 = crosses?.[1];
                 
                 if (line1) {
                     line1.visible(true);
@@ -1800,11 +1780,9 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
             } else {
               // Hide cross lines if seats are hidden
               if (group) {
-                const seatName = seat.name();
-                const crossName1 = `${seatName}-cross-1`;
-                const crossName2 = `${seatName}-cross-2`;
-                const line1 = group.findOne(`.${crossName1}`);
-                const line2 = group.findOne(`.${crossName2}`);
+                const crosses = this.seatCrosses.get(seat.getAttr('seatId'));
+                const line1 = crosses?.[0];
+                const line2 = crosses?.[1];
                 
                 if (line1) line1.visible(false);
                 if (line2) line2.visible(false);
@@ -1951,6 +1929,7 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
           existingGroup.destroy();
           this.sectorGroups.delete(sectorId);
           // IMPORTANT: also clear cached Konva objects so they are rebuilt for new group
+          this.removeSeatsFromIndex(sectorId);
           this.sectorSeats.delete(sectorId);
           this.sectorOutlines.delete(sectorId);
           this.sectorLabels.delete(sectorId);
@@ -2020,11 +1999,26 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     }
 
     // Clean up cached objects
+    this.removeSeatsFromIndex(sectorId);
     this.sectorSeats.delete(sectorId);
     this.sectorOutlines.delete(sectorId);
     this.sectorLabels.delete(sectorId);
     // Redraw layer to remove remnants immediately
     try { this.layer?.batchDraw(); } catch { /* ignore */ }
+  }
+
+  private removeSeatsFromIndex(sectorId: number): void {
+    for (const seat of this.sectorSeats.get(sectorId) ?? []) {
+      const seatId = seat.getAttr('seatId') as number | undefined;
+      if (seatId != null && this.seatsById.get(seatId) === seat) {
+        this.seatsById.delete(seatId);
+      }
+      if (seatId != null) {
+        const crosses = this.seatCrosses.get(seatId);
+        crosses?.forEach(line => line.destroy());
+        this.seatCrosses.delete(seatId);
+      }
+    }
   }
 
   private createSectorGroup(sector: EditableSector): Konva.Group | null {
@@ -3402,6 +3396,12 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       
       // Cache the seats
       this.sectorSeats.set(sectorId, existingSeats);
+      existingSeats.forEach(seat => {
+        const seatId = seat.getAttr('seatId') as number | undefined;
+        if (seatId != null) {
+          this.seatsById.set(seatId, seat);
+        }
+      });
     } else {
       // Update existing seats positions if needed
       existingSeats.forEach((seat, index) => {
@@ -6494,4 +6494,3 @@ console.log("addSelectionIndicators2");
     });
   }
 }
-

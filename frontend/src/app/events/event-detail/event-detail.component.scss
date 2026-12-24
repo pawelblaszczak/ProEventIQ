@@ -674,6 +674,62 @@ $border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
 
+  mat-paginator {
+    margin-top: 0.75rem;
+    background: transparent;
+  }
+
+  .participants-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1rem 1.5rem;
+  }
+
+  // Compact field with the same 36px height as the neighbouring button
+  .participants-filter {
+    width: 100%;
+    max-width: 420px;
+
+    ::ng-deep {
+      .mat-mdc-text-field-wrapper {
+        height: 36px;
+      }
+
+      .mat-mdc-form-field-flex {
+        height: 36px;
+        align-items: center;
+      }
+
+      .mat-mdc-form-field-infix {
+        min-height: 36px;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+      }
+
+      .mat-mdc-form-field-icon-prefix > .mat-icon {
+        padding: 0 8px 0 12px;
+      }
+
+      .mat-mdc-form-field-icon-suffix > .mat-mdc-icon-button {
+        width: 32px;
+        height: 32px;
+        padding: 4px;
+      }
+    }
+  }
+
+  .allocation-errors-btn {
+    mat-icon {
+      color: $warn-color;
+    }
+
+    &.active {
+      background: rgba(244, 67, 54, 0.1);
+    }
+  }
+
   .participants-table {
     width: 100%;
     background: white;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Event as ApiEvent } from '../../api/model/event';
 import { Show } from '../../api/model/show';
 import { Venue } from '../../api/model/venue';
@@ -42,6 +43,7 @@ import { ReportGenerationDialogComponent } from './report-generation-dialog/repo
   MatTooltipModule,
     RouterModule,
     MatTableModule,
+    MatPaginatorModule,
     MatFormFieldModule,
     MatInputModule,
     FormsModule,
@@ -71,10 +73,51 @@ export class EventDetailComponent implements OnInit {
   public loading = signal(true);
   public error = signal<string | null>(null);
   public participants = signal<Participant[]>([]);
+  public participantPageIndex = signal(0);
+  public participantPageSize = signal(10);
+  public participantFilter = signal('');
+  // The row being created (id -1) always stays visible
+  public allocationErrorsOnly = signal(false);
+  public hasAllocationErrors = computed(() =>
+    this.participants().some(p => p.participantId !== -1 && !this.isFullyAllocated(p))
+  );
+  // Filter stays inactive once no allocation errors remain
+  public allocationErrorsFilterActive = computed(() => this.allocationErrorsOnly() && this.hasAllocationErrors());
+  public filteredParticipants = computed(() => {
+    const term = this.participantFilter().trim().toLowerCase();
+    const errorsOnly = this.allocationErrorsFilterActive();
+    if (!term && !errorsOnly) return this.participants();
+    return this.participants().filter(p =>
+      p.participantId === -1 ||
+      ((!term ||
+        (p.name ?? '').toLowerCase().includes(term) ||
+        (p.address ?? '').toLowerCase().includes(term)) &&
+        (!errorsOnly || !this.isFullyAllocated(p)))
+    );
+  });
+  public paginatedParticipants = computed(() => {
+    const start = this.participantPageIndex() * this.participantPageSize();
+    return this.filteredParticipants().slice(start, start + this.participantPageSize());
+  });
   public reservations = signal<Reservation[]>([]);
   public editingParticipant = signal<string | null>(null);
   public showTicketDescription = signal(false);
   public highlightedParticipant = signal<number | null>(null);
+
+  public onParticipantFilterChange(value: string): void {
+    this.participantFilter.set(value ?? '');
+    this.participantPageIndex.set(0);
+  }
+
+  public toggleAllocationErrorsOnly(): void {
+    this.allocationErrorsOnly.update(v => !v);
+    this.participantPageIndex.set(0);
+  }
+
+  public onParticipantsPage(event: PageEvent): void {
+    this.participantPageIndex.set(event.pageIndex);
+    this.participantPageSize.set(event.pageSize);
+  }
 
   /** Returns the sum of numberOfTickets for all participants */
   public getTotalTickets(): number {
@@ -258,18 +301,43 @@ export class EventDetailComponent implements OnInit {
     });
   }
 
-  private loadParticipants(eventId: number) {
+  private loadParticipants(eventId: number, participantToReveal?: Participant) {
     this.eventApi.eventsEventIdParticipantsGet(eventId).subscribe({
-      next: (participants) => this.participants.set(
-        [...participants].sort((a, b) =>
+      next: (participants) => {
+        const sortedParticipants = [...participants].sort((a, b) =>
           (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base', numeric: true })
-        )
-      ),
+        );
+        this.participants.set(sortedParticipants);
+
+        if (participantToReveal) {
+          this.participantFilter.set('');
+          this.allocationErrorsOnly.set(false);
+          const participantIndex = sortedParticipants.findIndex(currentParticipant =>
+            participantToReveal.participantId !== -1
+              ? currentParticipant.participantId === participantToReveal.participantId
+              : currentParticipant.name === participantToReveal.name &&
+                (currentParticipant.address === participantToReveal.address ||
+                  (!currentParticipant.address && !participantToReveal.address))
+          );
+
+          if (participantIndex >= 0) {
+            this.participantPageIndex.set(Math.floor(participantIndex / this.participantPageSize()));
+          }
+        }
+
+        this.ensureParticipantPageInRange();
+      },
       error: (err) => {
         console.error('Error loading participants:', err);
         this.participants.set([]);
+        this.participantPageIndex.set(0);
       }
     });
+  }
+
+  private ensureParticipantPageInRange(): void {
+    const pageCount = Math.ceil(this.filteredParticipants().length / this.participantPageSize());
+    this.participantPageIndex.update(index => Math.max(0, Math.min(index, pageCount - 1)));
   }
 
   private loadReservations(eventId: number) {
@@ -512,6 +580,9 @@ export class EventDetailComponent implements OnInit {
       allTicketCount: 1
     };
     this.participants.set([...currentParticipants, newParticipant]);
+    this.participantFilter.set('');
+    this.allocationErrorsOnly.set(false);
+    this.participantPageIndex.set(Math.floor(currentParticipants.length / this.participantPageSize()));
     this.editingParticipant.set('new');
   }
 
@@ -535,7 +606,7 @@ export class EventDetailComponent implements OnInit {
       this.eventApi.eventsEventIdParticipantsPost(eventId, participantInput).subscribe({
         next: () => {
           this.editingParticipant.set(null);
-          this.loadParticipants(eventId);
+          this.loadParticipants(eventId, participant);
         },
         error: (err) => console.error('Error creating participant:', err)
       });
@@ -551,7 +622,7 @@ export class EventDetailComponent implements OnInit {
       this.eventApi.eventsEventIdParticipantsParticipantIdPut(eventId, participant.participantId, participantInput).subscribe({
         next: () => {
           this.editingParticipant.set(null);
-          this.loadParticipants(eventId);
+          this.loadParticipants(eventId, participant);
         },
         error: (err) => console.error('Error updating participant:', err)
       });

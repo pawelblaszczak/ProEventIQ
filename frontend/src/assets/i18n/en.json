@@ -664,6 +664,11 @@
           },
             "TITLE": "Participants",
             "ADD_BUTTON": "Add participant",
+            "FILTER_LABEL": "Filter participants",
+            "FILTER_PLACEHOLDER": "Search by name or address",
+            "FILTER_CLEAR": "Clear filter",
+            "ALLOCATION_ERRORS_ONLY": "Allocation errors only",
+            "NO_MATCHES": "No participants match the filter",
             "TICKETS_BUTTON": "Tickets",
             "NAME_ADDRESS_COL": "Name/Address",
             "SEAT_COLOR_COL": "Seat Color",
@@ -795,6 +800,14 @@
     "CONFIRM": "Confirm",
     "BACK": "Back",
     "CLOSE": "Close"  },
+  "PAGINATOR": {
+    "ITEMS_PER_PAGE": "Items per page:",
+    "NEXT_PAGE": "Next page",
+    "PREVIOUS_PAGE": "Previous page",
+    "FIRST_PAGE": "First page",
+    "LAST_PAGE": "Last page",
+    "OF": "of"
+  },
   "DIALOG": {
     "DELETE": {
       "ITEM": "Delete Item",

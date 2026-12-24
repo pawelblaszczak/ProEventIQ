@@ -157,6 +157,22 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
     return this.seatAssignmentCounts.get(participant.participantId) ?? 0;
   }
 
+  /** True when the participant's allocated seats differ from requested tickets */
+  hasAllocationError(participant: Participant): boolean {
+    if (!participant) return false;
+    return this.getReservedSeatsForParticipant(participant) !== (participant.allTicketCount ?? 0);
+  }
+
+  getAllocationErrorHint(participant: Participant): string {
+    const allocated = this.getReservedSeatsForParticipant(participant);
+    const requested = participant.allTicketCount ?? 0;
+    const prefix = 'EVENTS.DETAIL.PARTICIPANTS.';
+    if (requested === 0) return this.translate.instant(prefix + 'ALLOCATION_HINT_UNEXPECTED', { allocated });
+    if (allocated === 0) return this.translate.instant(prefix + 'NO_SEATS_ALLOCATED_WITH_REQUEST', { allocated, requested });
+    if (allocated < requested) return this.translate.instant(prefix + 'ALLOCATION_HINT_PARTIAL', { allocated, requested });
+    return this.translate.instant(prefix + 'ALLOCATION_HINT_OVER', { allocated, requested, diff: allocated - requested });
+  }
+
   getBlockedSeatsCount(): number {
     this.ensureSeatAssignmentCounts();
     return this.blockedSeatCount;
@@ -216,6 +232,23 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
   // Exposed for template (reservation mode)
   readonly eventId = signal<number | null>(null);
   participants = signal<Participant[]>([]);
+  participantFilter = signal('');
+  allocationErrorsOnly = signal(false);
+
+  anyAllocationErrors(): boolean {
+    return this.participants().some(p => this.hasAllocationError(p));
+  }
+
+  /** Participants narrowed by the text filter and, when active, the allocation-errors toggle */
+  visibleParticipants(): Participant[] {
+    const term = this.participantFilter().trim().toLowerCase();
+    const errorsOnly = this.allocationErrorsOnly() && this.anyAllocationErrors();
+    if (!term && !errorsOnly) return this.participants();
+    return this.participants().filter(p =>
+      (!term || (p.name ?? '').toLowerCase().includes(term) || (p.address ?? '').toLowerCase().includes(term)) &&
+      (!errorsOnly || this.hasAllocationError(p))
+    );
+  }
   participantsLoading = signal(false);
   participantsError = signal<string | null>(null);
   // Local signal to track pending reservation count for template reactivity
@@ -883,6 +916,8 @@ export class VenueMapEditComponent implements OnInit, AfterViewInit, OnDestroy, 
       this.seatAssignmentCountsDirty = true;
       // Update reactive pending count so templates depending on counts update immediately
       this.pendingCountSignal.set(this.pendingReservationChanges.length);
+      // Panel counts are read via methods (not signals); OnPush needs an explicit nudge
+      this.cdr.markForCheck();
 
       // Only refresh visuals/labels when caller doesn't opt-out (bulk operations opt-out)
       if (!options?.skipRefresh) {

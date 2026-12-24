@@ -152,8 +152,29 @@
       </div>
       <mat-divider></mat-divider>
       <div *ngIf="participants()?.length; else noParticipants">
+        <div class="participants-filter-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="participants-filter">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [ngModel]="participantFilter()" (ngModelChange)="onParticipantFilterChange($event)" [placeholder]="'EVENTS.DETAIL.PARTICIPANTS.FILTER_LABEL' | translate" [attr.aria-label]="'EVENTS.DETAIL.PARTICIPANTS.FILTER_LABEL' | translate">
+          @if (participantFilter()) {
+            <button matSuffix mat-icon-button type="button" (click)="onParticipantFilterChange('')" [attr.aria-label]="'EVENTS.DETAIL.PARTICIPANTS.FILTER_CLEAR' | translate">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+        @if (hasAllocationErrors()) {
+          <button mat-stroked-button type="button" class="allocation-errors-btn"
+                  [color]="allocationErrorsFilterActive() ? 'warn' : undefined"
+                  [class.active]="allocationErrorsFilterActive()"
+                  [attr.aria-pressed]="allocationErrorsFilterActive()"
+                  (click)="toggleAllocationErrorsOnly()">
+            <mat-icon>warning</mat-icon>
+            {{ 'EVENTS.DETAIL.PARTICIPANTS.ALLOCATION_ERRORS_ONLY' | translate }}
+          </button>
+        }
+        </div>
         <div class="table-container">
-          <table mat-table [dataSource]="participants()" class="mat-elevation-z1 participants-table" style="table-layout: fixed; width: 100%;">
+          <table mat-table [dataSource]="paginatedParticipants()" class="mat-elevation-z1 participants-table" style="table-layout: fixed; width: 100%;">
           <!-- Name/Address Column -->
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef style="width: 35%; min-width: 200px;">{{ 'EVENTS.DETAIL.PARTICIPANTS.NAME_ADDRESS_COL' | translate }}</th>
@@ -303,6 +324,17 @@
           <tr mat-footer-row *matFooterRowDef="['name', 'seatColor', 'numberOfTickets', 'documents', 'actions']"></tr>
         </table>
         </div>
+        @if (!filteredParticipants().length) {
+          <div class="no-participants-message">{{ 'EVENTS.DETAIL.PARTICIPANTS.NO_MATCHES' | translate }}</div>
+        }
+        <mat-paginator
+          [length]="filteredParticipants().length"
+          [pageIndex]="participantPageIndex()"
+          [pageSize]="participantPageSize()"
+          [pageSizeOptions]="[5, 10, 20, 50]"
+          (page)="onParticipantsPage($event)"
+          aria-label="Participants pagination">
+        </mat-paginator>
       </div>
       <ng-template #noParticipants>
         <div class="no-participants-message">

@@ -662,6 +662,11 @@
           },
             "TITLE": "Uczestnicy",
             "ADD_BUTTON": "Dodaj uczestnika",
+            "FILTER_LABEL": "Filtruj uczestników",
+            "FILTER_PLACEHOLDER": "Szukaj po nazwie lub adresie",
+            "FILTER_CLEAR": "Wyczyść filtr",
+            "ALLOCATION_ERRORS_ONLY": "Tylko błędy alokacji",
+            "NO_MATCHES": "Brak uczestników pasujących do filtra",
             "TICKETS_BUTTON": "Bilety",
             "NAME_ADDRESS_COL": "Nazwa/Adres",
             "SEAT_COLOR_COL": "Kolor miejsca",
@@ -824,6 +829,14 @@
     "CONFIRM": "Potwierdź",
     "BACK": "Wróć",
     "CLOSE": "Zamknij"  },
+  "PAGINATOR": {
+    "ITEMS_PER_PAGE": "Elementów na stronie:",
+    "NEXT_PAGE": "Następna strona",
+    "PREVIOUS_PAGE": "Poprzednia strona",
+    "FIRST_PAGE": "Pierwsza strona",
+    "LAST_PAGE": "Ostatnia strona",
+    "OF": "z"
+  },
   "DIALOG": {
     "DELETE": {
       "ITEM": "Usuń element",

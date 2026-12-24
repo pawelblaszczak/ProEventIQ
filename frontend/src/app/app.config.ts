@@ -5,6 +5,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TranslateHttpLoader, TRANSLATE_HTTP_LOADER_CONFIG } from '@ngx-translate/http-loader';
 import { firstValueFrom } from 'rxjs';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { TranslatedPaginatorIntl } from './shared/services/translated-paginator-intl';
 
 import { routes } from './app.routes';
 import { authErrorInterceptor } from './shared/services/auth-error.interceptor';
@@ -55,6 +57,10 @@ export const appConfig: ApplicationConfig = {
         useFactory: HttpLoaderFactory
       }
     })),
+    {
+      provide: MatPaginatorIntl,
+      useClass: TranslatedPaginatorIntl
+    },
     {
       provide: APP_INITIALIZER,
       useFactory: initializeLanguage,

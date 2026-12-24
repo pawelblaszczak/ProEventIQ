@@ -442,6 +442,44 @@
             </div>
           } @else {
             <div class="participants-list simple" role="list" aria-label="Participants">
+              @if (participants().length) {
+                <div style="display:flex; align-items:center; gap:.4rem; margin-bottom:.25rem;">
+                  <div style="position:relative; display:flex; align-items:center; flex:1; min-width:0;">
+                    <mat-icon style="position:absolute; left:6px; font-size:18px; width:18px; height:18px; color:#666; pointer-events:none;">search</mat-icon>
+                    <input type="text"
+                           [ngModel]="participantFilter()"
+                           (ngModelChange)="participantFilter.set($event ?? '')"
+                           [placeholder]="'EVENTS.DETAIL.PARTICIPANTS.FILTER_LABEL' | translate"
+                           [attr.aria-label]="'EVENTS.DETAIL.PARTICIPANTS.FILTER_LABEL' | translate"
+                           style="width:100%; box-sizing:border-box; height:32px; padding:0 28px 0 28px; border:1px solid #bbb; border-radius:6px; font:inherit; font-size:.8rem;">
+                    @if (participantFilter()) {
+                      <button type="button" mat-icon-button
+                              (click)="participantFilter.set('')"
+                              [attr.aria-label]="'EVENTS.DETAIL.PARTICIPANTS.FILTER_CLEAR' | translate"
+                              style="position:absolute; right:0; width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center;">
+                        <mat-icon style="font-size:16px; width:16px; height:16px;">close</mat-icon>
+                      </button>
+                    }
+                  </div>
+                  @if (anyAllocationErrors()) {
+                    <button type="button"
+                            [style.border-color]="allocationErrorsOnly() ? '#f44336' : '#bbb'"
+                            [style.background]="allocationErrorsOnly() ? 'rgba(244, 67, 54, 0.12)' : '#fff'"
+                            [matTooltip]="'EVENTS.DETAIL.PARTICIPANTS.ALLOCATION_ERRORS_ONLY' | translate"
+                            [attr.aria-label]="'EVENTS.DETAIL.PARTICIPANTS.ALLOCATION_ERRORS_ONLY' | translate"
+                            [attr.aria-pressed]="allocationErrorsOnly()"
+                            (click)="allocationErrorsOnly.set(!allocationErrorsOnly())"
+                            style="flex:0 0 auto; width:32px; height:32px; padding:0; border:1px solid #bbb; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                      <mat-icon style="color:#f44336; font-size:18px; width:18px; height:18px;">warning</mat-icon>
+                    </button>
+                  }
+                </div>
+                @if (!visibleParticipants().length) {
+                  <div style="padding: 8px; text-align: center; color: #666; font-size: .8rem;">
+                    {{ 'EVENTS.DETAIL.PARTICIPANTS.NO_MATCHES' | translate }}
+                  </div>
+                }
+              }
               @if (!participants().length) {
                 <div class="side-empty" style="padding: 20px; display: flex; flex-direction: column; align-items: center; color: #666;">
                   <mat-icon style="margin-bottom: 8px; opacity: 0.7;">info</mat-icon>
@@ -450,7 +488,7 @@
               }
               <div 
                 class="participant-row" 
-                *ngFor="let p of participants()" 
+                *ngFor="let p of visibleParticipants()" 
                 matTooltip="{{ p.name }} ({{ p.allTicketCount }} tickets)"
                 role="listitem"
                 tabindex="0"
@@ -462,9 +500,12 @@
               >
                 <div class="color" [style.background]="p.seatColor || '#bbb'"></div>
                 <div class="name one-line">{{ p.name }}</div>
+                @if (hasAllocationError(p)) {
+                  <mat-icon class="allocation-warning-icon" style="color:#f44336; font-size:16px; width:16px; height:16px; flex:0 0 auto; margin-right:-0.5rem;" [matTooltip]="getAllocationErrorHint(p)">warning</mat-icon>
+                }
                 <div class="seats-info" style="font-size: 0.95em; color: #666; margin-left: 0.5rem;">
                   {{ getReservedSeatsForParticipant(p) }}/{{ p.allTicketCount }}
-                </div>                
+                </div>
               </div>
               
               <mat-divider *ngIf="participants().length" class="participant-separator" style="margin: 0.5rem 0;"></mat-divider>

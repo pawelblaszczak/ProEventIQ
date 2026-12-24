@@ -18,10 +18,10 @@ interface ProductCapability {
 })
 export class HomeComponent {
   public readonly capabilities: ProductCapability[] = [
-    { icon: 'stadium', key: 'VENUES', color: 'slate' },
+    { icon: 'stadium', key: 'VENUES', color: 'orange' },
     { icon: 'theater_comedy', key: 'SHOWS', color: 'purple' },
     { icon: 'event', key: 'EVENTS', color: 'green' },
-    { icon: 'event_seat', key: 'RESERVATIONS', color: 'slate' },
+    { icon: 'event_seat', key: 'RESERVATIONS', color: 'red' },
     { icon: 'confirmation_number', key: 'TICKETS', color: 'blue' },
     { icon: 'bar_chart', key: 'STATISTICS', color: 'teal' }
   ];

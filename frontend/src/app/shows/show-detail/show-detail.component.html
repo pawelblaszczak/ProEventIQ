@@ -25,75 +25,58 @@
 </div>
 
 <div *ngIf="show()" class="show-details-section animate-fade-in">
-  <mat-card appearance="outlined" class="show-details-card mat-elevation-z3">
-    <div class="show-hero" [ngClass]="{'has-image': show()?.thumbnail}">
-      <div class="show-header-content">
-        <h1 class="show-name">{{ show()?.name }}</h1>
-        <h2 class="show-subtitle">
-          <mat-icon class="subtitle-icon">theaters</mat-icon>
-          {{ 'SHOWS.DETAIL.SHOW_TYPE' | translate }}
-        </h2>
-        <div class="show-stats">
-          <div class="stat-item">
-            <mat-icon>child_care</mat-icon>
-            <div class="stat-content">
-              <span class="stat-inline" *ngIf="show()?.ageFrom !== undefined && show()?.ageTo !== undefined">{{ 'SHOWS.DETAIL.AGES_RANGE' | translate }} {{ show()?.ageFrom }} - {{ show()?.ageTo }}</span>
-              <span class="stat-inline" *ngIf="show()?.ageFrom !== undefined && show()?.ageTo === undefined">{{ 'SHOWS.DETAIL.AGES_FROM' | translate }} {{ show()?.ageFrom }}+</span>
-              <span class="stat-inline" *ngIf="show()?.ageFrom === undefined">{{ 'SHOWS.DETAIL.ALL_AGES' | translate }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div *ngIf="show()?.thumbnail" class="show-image-container">
-        <img class="show-hero-image" 
-             [src]="'data:' + show()?.thumbnailContentType + ';base64,' + show()?.thumbnail" 
-             [alt]="show()?.name + ' ' + ('SHOWS.DETAIL.THUMBNAIL' | translate)">
-      </div>
-      <div *ngIf="!show()?.thumbnail" class="show-image-placeholder">
-        <mat-icon class="placeholder-icon" style="font-size: 72px; color: #bdbdbd;">theaters</mat-icon>
-        <p>{{ 'SHOWS.DETAIL.NO_IMAGE' | translate }}</p>
-      </div>
-    </div>
-    
-    <mat-divider></mat-divider>
-    
-    <mat-card-content class="show-details-content">
-      <div class="show-details-header-row">
-        <h3 class="section-title">
-          <mat-icon>info</mat-icon>
-          {{ 'SHOWS.DETAIL.SECTION_INFO' | translate }}
-        </h3>
-      </div>
-      <div class="show-info-grid">
-        <div class="info-item">
-          <div class="info-label">{{ 'SHOWS.DETAIL.LABEL_AGE' | translate }}</div>
-          <div class="info-value">
-            <span *ngIf="show()?.ageFrom !== undefined && show()?.ageTo !== undefined">{{ show()?.ageFrom }} - {{ show()?.ageTo }} {{ 'SHOWS.DETAIL.YEARS' | translate }}</span>
-            <span *ngIf="show()?.ageFrom !== undefined && show()?.ageTo === undefined">{{ show()?.ageFrom }}+ {{ 'SHOWS.DETAIL.YEARS' | translate }}</span>
-            <span *ngIf="show()?.ageFrom === undefined">{{ 'SHOWS.DETAIL.ALL_AGES_WELCOME' | translate }}</span>
-          </div>
-        </div>
-        
-        <div class="info-item full-width">
-          <div class="info-label">{{ 'SHOWS.DETAIL.LABEL_DESCRIPTION' | translate }}</div>
-          <div class="info-value description">{{ show()?.description || ('SHOWS.DETAIL.NO_DESCRIPTION' | translate) }}</div>
-        </div>
-      </div>
-    </mat-card-content>
-    <mat-card-actions class="show-actions" align="end">
-      <button mat-stroked-button (click)="goBack()" class="back-button">
-        <mat-icon>arrow_back</mat-icon>
-        {{ 'BUTTON.BACK_TO_LIST' | translate }}
-      </button>
-      <button mat-raised-button color="primary" (click)="editShow()" [attr.aria-label]="'SHOWS.DETAIL.EDIT_BUTTON' | translate" class="edit-button">
+  <div class="show-toolbar">
+    <button type="button" (click)="goBack()" class="back-link">
+      <mat-icon>chevron_left</mat-icon>
+      {{ 'BUTTON.BACK_TO_LIST' | translate }}
+    </button>
+    <div class="toolbar-actions">
+      <button mat-flat-button (click)="editShow()" [attr.aria-label]="'SHOWS.DETAIL.EDIT_BUTTON' | translate" class="edit-button">
         <mat-icon>edit</mat-icon>
         {{ 'SHOWS.DETAIL.EDIT_BUTTON' | translate }}
       </button>
-      <button mat-stroked-button color="warn" (click)="onDelete()" class="delete-button" [disabled]="isLoading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
-        <mat-icon>delete</mat-icon>
+      <button mat-stroked-button (click)="onDelete()" class="delete-button" [disabled]="isLoading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
+        <mat-icon>delete_outline</mat-icon>
         {{ 'BUTTON.DELETE' | translate }}
       </button>
-    </mat-card-actions>
+    </div>
+  </div>
+
+  <mat-card appearance="outlined" class="show-details-card">
+    <div class="show-summary">
+      <div class="show-main">
+        <h1 class="show-name">{{ show()?.name }}</h1>
+        <div class="show-subtitle">
+          <mat-icon>theaters</mat-icon>
+          <span>{{ 'SHOWS.DETAIL.SHOW_TYPE' | translate }}</span>
+        </div>
+
+        <div class="show-stats">
+          <div class="stat-chip">
+            <mat-icon>child_care</mat-icon>
+            <span *ngIf="show()?.ageFrom !== undefined && show()?.ageTo !== undefined">{{ 'SHOWS.DETAIL.AGES_RANGE' | translate }} {{ show()?.ageFrom }} - {{ show()?.ageTo }}</span>
+            <span *ngIf="show()?.ageFrom !== undefined && show()?.ageTo === undefined">{{ 'SHOWS.DETAIL.AGES_FROM' | translate }} {{ show()?.ageFrom }}+</span>
+            <span *ngIf="show()?.ageFrom === undefined">{{ 'SHOWS.DETAIL.ALL_AGES' | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="show-image">
+        <img *ngIf="show()?.thumbnail"
+             [src]="'data:' + show()?.thumbnailContentType + ';base64,' + show()?.thumbnail"
+             [alt]="show()?.name + ' ' + ('SHOWS.DETAIL.THUMBNAIL' | translate)">
+        <div *ngIf="!show()?.thumbnail" class="show-image-placeholder">
+          <mat-icon>theaters</mat-icon>
+          <p>{{ 'SHOWS.DETAIL.NO_IMAGE' | translate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="show-description">
+      <div class="info-label"><mat-icon>info_outline</mat-icon>{{ 'SHOWS.DETAIL.LABEL_DESCRIPTION' | translate }}</div>
+      <div class="description-box" [class.empty]="!show()?.description">
+        {{ show()?.description || ('SHOWS.DETAIL.NO_DESCRIPTION' | translate) }}
+      </div>
+    </div>
   </mat-card>
 </div>

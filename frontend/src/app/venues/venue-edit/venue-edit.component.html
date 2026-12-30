@@ -20,9 +20,35 @@
 
 @if (!loading()) {
   <div class="venue-edit-section animate-fade-in">
-    <mat-card appearance="outlined" class="venue-edit-card mat-elevation-z3">
-      <div class="card-header-banner">        <div class="header-content">
-          <h1 class="banner-title">
+    <div class="venue-toolbar">
+      <a class="back-link" [routerLink]="isAddMode() ? ['/venues'] : ['/venues', venueId]">
+        <mat-icon>chevron_left</mat-icon>
+        {{ (isAddMode() ? 'BUTTON.BACK_TO_LIST' : 'BUTTON.BACK_TO_VENUE') | translate }}
+      </a>
+      <div class="toolbar-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" class="cancel-button">
+          <mat-icon>close</mat-icon>
+          {{ 'BUTTON.CANCEL' | translate }}
+        </button>
+        <button mat-flat-button
+                type="button"
+                [disabled]="form.invalid || loading()"
+                (click)="onSubmit()"
+                class="save-button">
+          <mat-icon>save</mat-icon>
+          @if (isAddMode()) {
+            {{ 'VENUES.EDIT.CREATE_BUTTON' | translate }}
+          } @else {
+            {{ 'VENUES.EDIT.SAVE_CHANGES' | translate }}
+          }
+        </button>
+      </div>
+    </div>
+
+    <mat-card appearance="outlined" class="venue-edit-card">
+      <div class="card-header">
+        <div class="header-content">
+          <h1 class="header-title">
             @if (isAddMode()) {
               <mat-icon>add</mat-icon>
               {{ 'VENUES.EDIT.ADD_TITLE' | translate }}
@@ -31,7 +57,7 @@
               {{ 'VENUES.EDIT.EDIT_TITLE' | translate }}
             }
           </h1>
-          <p class="banner-subtitle">
+          <p class="header-subtitle">
             @if (isAddMode()) {
               {{ 'VENUES.EDIT.ADD_SUBTITLE' | translate }}
             } @else {
@@ -43,7 +69,7 @@
           <mat-icon>stadium</mat-icon>
         </div>
       </div>
-      
+
       <mat-divider></mat-divider>
       
       <mat-card-content class="venue-edit-content">
@@ -167,24 +193,7 @@
             </mat-card>
           }
         </form>
-      </mat-card-content>      <mat-card-actions class="venue-actions" align="end">
-        <button mat-stroked-button type="button" (click)="onCancel()" class="cancel-button">
-          <mat-icon>close</mat-icon>
-          {{ 'BUTTON.CANCEL' | translate | uppercase }}
-        </button>        <button mat-raised-button 
-                color="primary" 
-                type="submit" 
-                [disabled]="form.invalid || loading()"
-                (click)="onSubmit()"
-                class="save-button">
-          <mat-icon>save</mat-icon>
-          @if (isAddMode()) {
-            {{ 'VENUES.EDIT.CREATE_BUTTON' | translate }}
-          } @else {
-            {{ 'VENUES.EDIT.SAVE_CHANGES' | translate | uppercase }}
-          }
-        </button>
-      </mat-card-actions>
+      </mat-card-content>
     </mat-card>
   </div>
 }

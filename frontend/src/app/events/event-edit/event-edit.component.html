@@ -1,8 +1,29 @@
 <div class="event-edit-section">
-  <mat-card class="event-edit-card">
-    <div class="card-header-banner">
+  <div class="event-toolbar">
+    <a class="back-link" [routerLink]="isAddMode() ? ['/events'] : ['/events', eventId]">
+      <mat-icon>chevron_left</mat-icon>
+      {{ (isAddMode() ? 'BUTTON.BACK_TO_LIST' : 'BUTTON.BACK_TO_EVENT') | translate }}
+    </a>
+    <div class="toolbar-actions">
+      <button mat-stroked-button type="button" (click)="cancel()" class="cancel-button">
+        <mat-icon>close</mat-icon>
+        {{ 'EVENTS.EDIT.CANCEL_BUTTON' | translate }}
+      </button>
+      <button mat-flat-button type="button" [disabled]="form.invalid || loading()" (click)="submit()" class="save-button">
+        <mat-icon>save</mat-icon>
+        @if (isAddMode()) {
+          {{ 'EVENTS.EDIT.CREATE_BUTTON' | translate }}
+        } @else {
+          {{ 'EVENTS.EDIT.SAVE_BUTTON' | translate }}
+        }
+      </button>
+    </div>
+  </div>
+
+  <mat-card appearance="outlined" class="event-edit-card">
+    <div class="card-header">
       <div class="header-content">
-        <h1 class="banner-title">
+        <h1 class="header-title">
           @if (isAddMode()) {
             <mat-icon>add</mat-icon>
             {{ 'EVENTS.EDIT.ADD_TITLE' | translate }}
@@ -11,7 +32,7 @@
             {{ 'EVENTS.EDIT.EDIT_TITLE' | translate }}
           }
         </h1>
-        <p class="banner-subtitle">
+        <p class="header-subtitle">
           @if (isAddMode()) {
             {{ 'EVENTS.EDIT.ADD_SUBTITLE' | translate }}
           } @else {
@@ -119,20 +140,5 @@
         }
       </form>
     </div>
-
-    <mat-card-actions class="event-actions" align="end">
-      <button mat-stroked-button type="button" (click)="cancel()" class="cancel-button">
-        <mat-icon>close</mat-icon>
-        {{ 'EVENTS.EDIT.CANCEL_BUTTON' | translate }}
-      </button>
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading()" (click)="submit()" class="save-button">
-        <mat-icon>save</mat-icon>
-        @if (isAddMode()) {
-          {{ 'EVENTS.EDIT.CREATE_BUTTON' | translate }}
-        } @else {
-          {{ 'EVENTS.EDIT.SAVE_BUTTON' | translate }}
-        }
-      </button>
-    </mat-card-actions>
   </mat-card>
 </div>

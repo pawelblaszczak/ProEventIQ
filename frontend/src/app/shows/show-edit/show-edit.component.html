@@ -20,10 +20,35 @@
 
 @if (!loading()) {
   <div class="show-edit-section animate-fade-in">
-    <mat-card appearance="outlined" class="show-edit-card mat-elevation-z3">
-      <div class="card-header-banner">
+    <div class="show-toolbar">
+      <a class="back-link" [routerLink]="isAddMode() ? ['/shows'] : ['/shows', showId]">
+        <mat-icon>chevron_left</mat-icon>
+        {{ (isAddMode() ? 'BUTTON.BACK_TO_LIST' : 'BUTTON.BACK_TO_SHOW') | translate }}
+      </a>
+      <div class="toolbar-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" class="cancel-button">
+          <mat-icon>close</mat-icon>
+          {{ 'BUTTON.CANCEL' | translate }}
+        </button>
+        <button mat-flat-button
+                type="button"
+                [disabled]="form.invalid || loading()"
+                (click)="onSubmit()"
+                class="save-button">
+          <mat-icon>save</mat-icon>
+          @if (isAddMode()) {
+            {{ 'SHOWS.EDIT.CREATE_BUTTON' | translate }}
+          } @else {
+            {{ 'BUTTON.SAVE_CHANGES' | translate }}
+          }
+        </button>
+      </div>
+    </div>
+
+    <mat-card appearance="outlined" class="show-edit-card">
+      <div class="card-header">
         <div class="header-content">
-          <h1 class="banner-title">
+          <h1 class="header-title">
             @if (isAddMode()) {
               <mat-icon>add</mat-icon>
               {{ 'SHOWS.EDIT.ADD_TITLE' | translate }}
@@ -32,7 +57,7 @@
               {{ 'SHOWS.EDIT.EDIT_TITLE' | translate }}
             }
           </h1>
-          <p class="banner-subtitle">
+          <p class="header-subtitle">
             @if (isAddMode()) {
               {{ 'SHOWS.EDIT.ADD_SUBTITLE' | translate }}
             } @else {
@@ -44,7 +69,7 @@
           <mat-icon>theater_comedy</mat-icon>
         </div>
       </div>
-      
+
       <mat-divider></mat-divider>
       
       <mat-card-content class="show-edit-content">
@@ -167,27 +192,6 @@
           }
         </form>
       </mat-card-content>
-      
-      <mat-card-actions class="show-actions" align="end">
-        <button mat-stroked-button type="button" (click)="onCancel()" class="cancel-button">
-          <mat-icon>close</mat-icon>
-          {{ 'BUTTON.CANCEL' | translate }}
-        </button>
-        
-        <button mat-raised-button 
-                color="primary" 
-                type="submit" 
-                [disabled]="form.invalid || loading()"
-                (click)="onSubmit()"
-                class="save-button">
-          <mat-icon>save</mat-icon>
-          @if (isAddMode()) {
-            {{ 'SHOWS.EDIT.CREATE_BUTTON' | translate }}
-          } @else {
-            {{ 'BUTTON.SAVE_CHANGES' | translate }}
-          }
-        </button>
-      </mat-card-actions>
     </mat-card>
   </div>
 }

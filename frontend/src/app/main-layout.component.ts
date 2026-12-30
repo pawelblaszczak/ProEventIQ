@@ -1,6 +1,8 @@
-import { Component, signal, ChangeDetectionStrategy, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy, inject, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MaterialModule } from './material.module';
 import { Subscription } from 'rxjs';
@@ -35,13 +37,16 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private langChangeSubscription?: Subscription;
+  private readonly sidenavContent = viewChild('sidenavContent', { read: ElementRef });
   
   isExpanded = signal<boolean>(true);
   currentLanguage = signal<string>('en');
 
   constructor() {
-    // Effect will automatically sync when translate service changes
-    // This handles initial setup and any programmatic language changes
+    // The scrolling element is mat-sidenav-content, so router scroll restoration does not reset it
+    this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.sidenavContent()?.nativeElement.scrollTo({ top: 0 }));
   }
   
   toggleSideNav(): void {

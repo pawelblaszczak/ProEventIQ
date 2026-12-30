@@ -86,7 +86,7 @@
       <!-- Add more menu items based on system requirements -->
     </mat-nav-list>  </mat-sidenav>
 
-  <mat-sidenav-content [style.marginLeft.px]="authenticated() && isExpanded() ? 200 : authenticated() ? 72 : 0">
+  <mat-sidenav-content #sidenavContent [style.marginLeft.px]="authenticated() && isExpanded() ? 200 : authenticated() ? 72 : 0">
     <div class="content-container">
       <router-outlet></router-outlet>
     </div>

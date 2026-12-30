@@ -25,75 +25,63 @@
 </div>
 
 <div *ngIf="venue()" class="venue-details-section animate-fade-in">
-  <mat-card appearance="outlined" class="venue-details-card mat-elevation-z3">
-    <div class="venue-hero" [ngClass]="{'has-image': venue()?.thumbnail}">
-      <div class="venue-header-content">
-        <h1 class="venue-name">{{ venue()?.name }}</h1>
-        <h2 class="venue-location">
-          <mat-icon class="location-icon">location_on</mat-icon>
-          {{ venue()?.city }}, {{ venue()?.country }}
-        </h2>        <div class="venue-stats">
-          <div class="stat-item">
-            <mat-icon>grid_view</mat-icon>
-            <div class="stat-content">
-              <span class="stat-inline">{{ venue()?.sectors?.length || 0 }} {{ 'VENUES.COMMON.SECTORS' | translate }}</span>
-            </div>
-          </div>
-          <div class="stat-item">
-            <mat-icon>event_seat</mat-icon>
-            <div class="stat-content">
-              <span class="stat-inline">{{ venue()?.numberOfSeats | number }} {{ 'VENUES.COMMON.SEATS' | translate }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div *ngIf="venue()?.thumbnail" class="venue-image-container">
-        <img class="venue-hero-image" 
-             [src]="'data:' + venue()?.thumbnailContentType + ';base64,' + venue()?.thumbnail" 
-             [alt]="venue()?.name + ' thumbnail'">
-      </div>
-      <div *ngIf="!venue()?.thumbnail" class="venue-image-placeholder">
-        <mat-icon class="placeholder-icon" style="font-size: 72px; color: #bdbdbd;">image_not_supported</mat-icon>
-        <p>{{ 'COMMON.NO_IMAGE' | translate }}</p>
-      </div>
-    </div>
-    
-    <mat-divider></mat-divider>
-    
-    <mat-card-content class="venue-details-content">
-      <div class="venue-details-header-row">
-        <h3 class="section-title">
-          <mat-icon>info</mat-icon>
-          {{ 'VENUES.DETAIL.SECTION_INFO' | translate }}
-        </h3>
-      </div>
-      <div class="venue-info-grid">
-        <div class="info-item">
-          <div class="info-label">{{ 'VENUES.DETAIL.LABEL_ADDRESS' | translate }}</div>
-          <div class="info-value">{{ getFullAddress() }}</div>
-        </div>
-        
-        <div class="info-item full-width">
-          <div class="info-label">{{ 'VENUES.DETAIL.LABEL_DESCRIPTION' | translate }}</div>
-          <div class="info-value description">{{ venue()?.description || ('VENUES.DETAIL.NO_DESCRIPTION' | translate) }}</div>
-        </div>
-      </div>
-    </mat-card-content>
-    <mat-card-actions class="venue-actions" align="end">
-      <button mat-stroked-button routerLink="/venues" class="back-button">
-        <mat-icon>arrow_back</mat-icon>
-        {{ 'BUTTON.BACK_TO_LIST' | translate }}
-      </button>
-      <button mat-raised-button color="primary" [routerLink]="['/venues', venue()?.venueId, 'edit']" aria-label="Edit venue" class="edit-button">
+  <div class="venue-toolbar">
+    <a routerLink="/venues" class="back-link">
+      <mat-icon>chevron_left</mat-icon>
+      {{ 'BUTTON.BACK_TO_LIST' | translate }}
+    </a>
+    <div class="toolbar-actions">
+      <button mat-flat-button [routerLink]="['/venues', venue()?.venueId, 'edit']" aria-label="Edit venue" class="edit-button">
         <mat-icon>edit</mat-icon>
         {{ 'BUTTON.EDIT_VENUE' | translate }}
       </button>
-      <button mat-stroked-button color="warn" (click)="onDelete()" class="delete-button" [disabled]="loading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
-        <mat-icon>delete</mat-icon>
+      <button mat-stroked-button (click)="onDelete()" class="delete-button" [disabled]="loading()" [attr.aria-label]="'BUTTON.DELETE' | translate">
+        <mat-icon>delete_outline</mat-icon>
         {{ 'BUTTON.DELETE' | translate }}
       </button>
-    </mat-card-actions>
+    </div>
+  </div>
+
+  <mat-card appearance="outlined" class="venue-details-card">
+    <div class="venue-summary">
+      <div class="venue-main">
+        <h1 class="venue-name">{{ venue()?.name }}</h1>
+        <div class="venue-location">
+          <mat-icon>location_on</mat-icon>
+          <span>{{ getFullAddress() }}</span>
+        </div>
+
+        <div class="venue-stats">
+          <div class="stat-chip">
+            <mat-icon>grid_view</mat-icon>
+            <strong>{{ venue()?.sectors?.length || 0 }}</strong>
+            <span>{{ 'VENUES.COMMON.SECTORS' | translate }}</span>
+          </div>
+          <div class="stat-chip">
+            <mat-icon>event_seat</mat-icon>
+            <strong>{{ venue()?.numberOfSeats | number }}</strong>
+            <span>{{ 'VENUES.COMMON.SEATS' | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="venue-image">
+        <img *ngIf="venue()?.thumbnail"
+             [src]="'data:' + venue()?.thumbnailContentType + ';base64,' + venue()?.thumbnail"
+             [alt]="venue()?.name + ' thumbnail'">
+        <div *ngIf="!venue()?.thumbnail" class="venue-image-placeholder">
+          <mat-icon>image_not_supported</mat-icon>
+          <p>{{ 'COMMON.NO_IMAGE' | translate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="venue-description">
+      <div class="info-label"><mat-icon>info_outline</mat-icon>{{ 'VENUES.DETAIL.LABEL_DESCRIPTION' | translate }}</div>
+      <div class="description-box" [class.empty]="!venue()?.description">
+        {{ venue()?.description || ('VENUES.DETAIL.NO_DESCRIPTION' | translate) }}
+      </div>
+    </div>
   </mat-card>
 </div>
 

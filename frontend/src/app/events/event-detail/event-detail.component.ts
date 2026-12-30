@@ -265,8 +265,9 @@ export class EventDetailComponent implements OnInit {
         if (event.showId) {
           this.eventApi.getShowById(event.showId).subscribe({
             next: (show: Show) => {
-              if (show && show.thumbnail && show.thumbnailContentType) {
-                this.showThumbnail.set(`data:${show.thumbnailContentType};base64,${show.thumbnail}`);
+              if (show && show.thumbnail) {
+                // Some shows are stored without a content type; the browser sniffs the actual format
+                this.showThumbnail.set(`data:${show.thumbnailContentType || 'image/jpeg'};base64,${show.thumbnail}`);
               } else {
                 this.showThumbnail.set(null);
               }
